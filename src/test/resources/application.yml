@@ -1,5 +1,6 @@
 gps-server:
-  worker-event-loop-count: 1
+  boss-event-loop-count: 1
+  worker-event-loop-count: 2
   protocols:
     cherry:
       port: 1

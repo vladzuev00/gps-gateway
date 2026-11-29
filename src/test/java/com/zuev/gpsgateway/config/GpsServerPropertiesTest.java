@@ -19,6 +19,7 @@ public final class GpsServerPropertiesTest {
     public void propertiesShouldBeCreated() {
         GpsServerProperties expected = new GpsServerProperties(
                 1,
+                2,
                 new ProtocolsProperties(
                         new ProtocolProperties(1, ofSeconds(1)),
                         new ProtocolProperties(2, ofSeconds(2)),
