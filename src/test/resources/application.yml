@@ -1,0 +1,10 @@
+protocols:
+  cherry:
+    port: 1
+    read-timeout: 5m
+  lime:
+    port: 2
+    read-timeout: 6m
+  mango:
+    port: 3
+    read-timeout: 7m
