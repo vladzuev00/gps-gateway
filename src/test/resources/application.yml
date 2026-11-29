@@ -1,10 +1,12 @@
-protocols:
-  cherry:
-    port: 1
-    read-timeout: 1s
-  lime:
-    port: 2
-    read-timeout: 2s
-  mango:
-    port: 3
-    read-timeout: 3s
+gps-server:
+  worker-event-loop-count: 1
+  protocols:
+    cherry:
+      port: 1
+      read-timeout: 1s
+    lime:
+      port: 2
+      read-timeout: 2s
+    mango:
+      port: 3
+      read-timeout: 3s
