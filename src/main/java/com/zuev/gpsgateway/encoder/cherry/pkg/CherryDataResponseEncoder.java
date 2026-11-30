@@ -4,7 +4,7 @@ import com.zuev.gpsgateway.model.cherry.CherryDataResponse;
 import org.springframework.stereotype.Component;
 
 @Component
-public final class CherryDataResponseEncoder extends CherryResponseEncoder<CherryDataResponse> {
+public final class CherryDataResponseEncoder extends CherryPackageEncoder<CherryDataResponse> {
     private static final String PREFIX = "@ADATA@";
 
     public CherryDataResponseEncoder() {
