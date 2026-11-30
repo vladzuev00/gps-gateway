@@ -26,13 +26,13 @@ public final class ProtocolChannelInitializerTest {
     private static final Duration GIVEN_READ_TIMEOUT = Duration.ofMillis(1_500);
 
     @Mock
-    private ProtocolDecoder<?> mockedDecoder;
+    private ProtocolDecoder<?> mockedProtocolDecoder;
 
     @Mock
-    private ProtocolEncoder mockedEncoder;
+    private ProtocolEncoder mockedProtocolEncoder;
 
     @Mock
-    private ProtocolHandler mockedHandler;
+    private ProtocolHandler mockedProtocolHandler;
 
     @Mock
     private ExceptionHandler mockedExceptionHandler;
@@ -46,9 +46,9 @@ public final class ProtocolChannelInitializerTest {
     public void initializeInitializer() {
         initializer = new TestProtocolChannelInitializer(
                 GIVEN_READ_TIMEOUT,
-                mockedDecoder,
-                mockedEncoder,
-                mockedHandler,
+                mockedProtocolDecoder,
+                mockedProtocolEncoder,
+                mockedProtocolHandler,
                 mockedExceptionHandler
         );
     }
@@ -60,17 +60,17 @@ public final class ProtocolChannelInitializerTest {
         ChannelPipeline givenPipeline = mock(ChannelPipeline.class);
         when(givenChannel.pipeline()).thenReturn(givenPipeline);
         when(givenPipeline.addLast(any(ReadTimeoutHandler.class))).thenReturn(givenPipeline);
-        when(givenPipeline.addLast(same(mockedDecoder))).thenReturn(givenPipeline);
-        when(givenPipeline.addLast(same(mockedEncoder))).thenReturn(givenPipeline);
-        when(givenPipeline.addLast(same(mockedHandler))).thenReturn(givenPipeline);
+        when(givenPipeline.addLast(same(mockedProtocolDecoder))).thenReturn(givenPipeline);
+        when(givenPipeline.addLast(same(mockedProtocolEncoder))).thenReturn(givenPipeline);
+        when(givenPipeline.addLast(same(mockedProtocolHandler))).thenReturn(givenPipeline);
 
         initializer.initChannel(givenChannel);
 
         InOrder inOrder = inOrder(givenPipeline);
         inOrder.verify(givenPipeline).addLast(readTimeoutHandlerCaptor.capture());
-        inOrder.verify(givenPipeline).addLast(same(mockedDecoder));
-        inOrder.verify(givenPipeline).addLast(same(mockedEncoder));
-        inOrder.verify(givenPipeline).addLast(same(mockedHandler));
+        inOrder.verify(givenPipeline).addLast(same(mockedProtocolDecoder));
+        inOrder.verify(givenPipeline).addLast(same(mockedProtocolEncoder));
+        inOrder.verify(givenPipeline).addLast(same(mockedProtocolHandler));
         inOrder.verify(givenPipeline).addLast(same(mockedExceptionHandler));
         inOrder.verifyNoMoreInteractions();
 
@@ -80,36 +80,36 @@ public final class ProtocolChannelInitializerTest {
     }
 
     private static final class TestProtocolChannelInitializer extends ProtocolChannelInitializer {
-        private final ProtocolDecoder<?> decoder;
-        private final ProtocolEncoder encoder;
-        private final ProtocolHandler handler;
+        private final ProtocolDecoder<?> protocolDecoder;
+        private final ProtocolEncoder protocolEncoder;
+        private final ProtocolHandler protocolHandler;
         private final ExceptionHandler exceptionHandler;
 
         public TestProtocolChannelInitializer(Duration readTimeout,
-                                              ProtocolDecoder<?> decoder,
-                                              ProtocolEncoder encoder,
-                                              ProtocolHandler handler,
+                                              ProtocolDecoder<?> protocolDecoder,
+                                              ProtocolEncoder protocolEncoder,
+                                              ProtocolHandler protocolHandler,
                                               ExceptionHandler exceptionHandler) {
             super(readTimeout);
-            this.decoder = decoder;
-            this.encoder = encoder;
-            this.handler = handler;
+            this.protocolDecoder = protocolDecoder;
+            this.protocolEncoder = protocolEncoder;
+            this.protocolHandler = protocolHandler;
             this.exceptionHandler = exceptionHandler;
         }
 
         @Override
         protected ProtocolDecoder<?> createProtocolDecoder() {
-            return decoder;
+            return protocolDecoder;
         }
 
         @Override
         protected ProtocolEncoder createProtocolEncoder() {
-            return encoder;
+            return protocolEncoder;
         }
 
         @Override
         protected ProtocolHandler createProtocolHandler() {
-            return handler;
+            return protocolHandler;
         }
 
         @Override
