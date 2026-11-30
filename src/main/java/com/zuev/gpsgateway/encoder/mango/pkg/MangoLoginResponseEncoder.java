@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import java.nio.ByteBuffer;
 
 @Component
-public final class MangoLoginResponseEncoder extends MangoResponseEncoder<MangoLoginResponse> {
+public final class MangoLoginResponseEncoder extends MangoPackageEncoder<MangoLoginResponse> {
     private static final byte TYPE = (byte) 0x81;
     private static final int PAYLOAD_LENGTH = Byte.BYTES;
 
