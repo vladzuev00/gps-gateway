@@ -1,4 +1,6 @@
 gps-server:
+  # noinspection SpringBootApplicationYaml
+  enabled: false
   boss-event-loop-count: 1
   worker-event-loop-count: 2
   protocols:
