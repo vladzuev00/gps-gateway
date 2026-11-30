@@ -4,7 +4,7 @@ import com.zuev.gpsgateway.model.cherry.CherryLoginResponse;
 import org.springframework.stereotype.Component;
 
 @Component
-public final class CherryLoginResponseEncoder extends CherryResponseEncoder<CherryLoginResponse> {
+public final class CherryLoginResponseEncoder extends CherryPackageEncoder<CherryLoginResponse> {
     private static final String PREFIX = "@ALOGIN@";
 
     public CherryLoginResponseEncoder() {
