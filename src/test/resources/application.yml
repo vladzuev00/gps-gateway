@@ -2,12 +2,12 @@ gps-server:
   boss-event-loop-count: 1
   worker-event-loop-count: 2
   protocols:
+    mango:
+      port: 3
+      read-timeout: 3s
     cherry:
       port: 1
       read-timeout: 1s
     lime:
       port: 2
       read-timeout: 2s
-    mango:
-      port: 3
-      read-timeout: 3s

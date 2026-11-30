@@ -9,7 +9,7 @@ public record GpsServerProperties(int bossEventLoopCount,
                                   int workerEventLoopCount,
                                   ProtocolsProperties protocols) {
 
-    public record ProtocolsProperties(ProtocolProperties cherry, ProtocolProperties lime, ProtocolProperties mango) {
+    public record ProtocolsProperties(ProtocolProperties mango, ProtocolProperties cherry, ProtocolProperties lime) {
     }
 
     public record ProtocolProperties(int port, Duration readTimeout) {

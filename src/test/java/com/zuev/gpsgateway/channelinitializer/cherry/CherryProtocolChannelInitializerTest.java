@@ -60,7 +60,7 @@ public final class CherryProtocolChannelInitializerTest {
                 new GpsServerProperties(
                         Integer.MAX_VALUE,
                         Integer.MAX_VALUE,
-                        new ProtocolsProperties(new ProtocolProperties(Integer.MAX_VALUE, null), null, null)
+                        new ProtocolsProperties(null, new ProtocolProperties(Integer.MAX_VALUE, null), null)
                 ),
                 List.of(mockedFirstPackageDecoder, mockedSecondPackageDecoder),
                 List.of(mockedFirstPackageEncoder, mockedSecondPackageEncoder),
