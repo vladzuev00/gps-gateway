@@ -4,7 +4,7 @@ import com.zuev.gpsgateway.model.cherry.CherryBlackBoxResponse;
 import org.springframework.stereotype.Component;
 
 @Component
-public final class CherryBlackBoxResponseEncoder extends CherryResponseEncoder<CherryBlackBoxResponse> {
+public final class CherryBlackBoxResponseEncoder extends CherryPackageEncoder<CherryBlackBoxResponse> {
     private static final String PREFIX = "@ABLACKBOX@";
 
     public CherryBlackBoxResponseEncoder() {
