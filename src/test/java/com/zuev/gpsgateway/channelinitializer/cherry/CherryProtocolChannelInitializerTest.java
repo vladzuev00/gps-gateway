@@ -22,8 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.util.ReflectionTestUtils.getField;
 
 @ExtendWith(MockitoExtension.class)
@@ -76,6 +75,7 @@ public final class CherryProtocolChannelInitializerTest {
     public void protocolDecoderShouldBeCreated() {
         CherryProtocolDecoder actual = initializer.createProtocolDecoder();
         assertNotNull(actual);
+        assertNotSame(actual, initializer.createProtocolDecoder());
 
         List<CherryPackageDecoder> actualPackageDecoders = getPackageDecoders(actual);
         var expectedPackageDecoders = List.of(mockedFirstPackageDecoder, mockedSecondPackageDecoder);
@@ -86,6 +86,7 @@ public final class CherryProtocolChannelInitializerTest {
     public void protocolEncoderShouldBeCreated() {
         ProtocolEncoder actual = initializer.createProtocolEncoder();
         assertNotNull(actual);
+        assertNotSame(actual, initializer.createProtocolEncoder());
 
         List<CherryPackageEncoder<?>> actualPackageEncoders = getPackageEncoders(actual);
         var expectedPackageEncoders = List.of(mockedFirstPackageEncoder, mockedSecondPackageEncoder);
@@ -96,6 +97,7 @@ public final class CherryProtocolChannelInitializerTest {
     public void protocolHandlerShouldBeCreated() {
         ProtocolHandler actual = initializer.createProtocolHandler();
         assertNotNull(actual);
+        assertNotSame(actual, initializer.createProtocolHandler());
 
         List<PackageHandler<?>> actualPackageHandlers = getPackageHandlers(actual);
         List<PackageHandler<?>> expectedPackageHandlers = List.of(
@@ -111,6 +113,7 @@ public final class CherryProtocolChannelInitializerTest {
     public void exceptionHandlerShouldBeCreated() {
         CherryExceptionHandler actual = initializer.createExceptionHandler();
         assertNotNull(actual);
+        assertNotSame(actual, initializer.createExceptionHandler());
     }
 
     @SuppressWarnings("unchecked")
