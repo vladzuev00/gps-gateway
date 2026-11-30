@@ -1,6 +1,7 @@
 package com.zuev.gpsgateway.server;
 
 import com.zuev.gpsgateway.config.GpsServerProperties;
+import io.netty.channel.EventLoopGroup;
 import org.junit.jupiter.api.Test;
 
 import java.util.stream.StreamSupport;
@@ -11,22 +12,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public final class ServerEventLoopGroupsTest {
 
     @Test
-    public void eventLoopGroupsShouldBeCreatedAndShutdownGracefully() {
-        GpsServerProperties givenProperties = new GpsServerProperties(1, 2, null);
-        ServerEventLoopGroups eventLoopGroups = new ServerEventLoopGroups(givenProperties);
-
-        try {
-            assertEquals(1, countEventLoops(eventLoopGroups.getBoss()));
-            assertEquals(2, countEventLoops(eventLoopGroups.getWorker()));
-        } finally {
-            eventLoopGroups.shutdownGracefullySync();
+    public void eventLoopGroupsShouldBeCreatedAndClosed() {
+        ServerEventLoopGroups groups = new ServerEventLoopGroups(new GpsServerProperties(1, 2, null));
+        try (groups) {
+            assertEquals(1, countEventLoops(groups.getBoss()));
+            assertEquals(2, countEventLoops(groups.getWorker()));
         }
-
-        assertTrue(eventLoopGroups.getBoss().isTerminated());
-        assertTrue(eventLoopGroups.getWorker().isTerminated());
+        assertTrue(groups.getBoss().isTerminated());
+        assertTrue(groups.getWorker().isTerminated());
     }
 
-    private long countEventLoops(Iterable<?> eventLoops) {
-        return StreamSupport.stream(eventLoops.spliterator(), false).count();
+    private long countEventLoops(EventLoopGroup group) {
+        return StreamSupport.stream(group.spliterator(), false).count();
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Getter
 @Component
-public final class ServerEventLoopGroups {
+public final class ServerEventLoopGroups implements AutoCloseable {
     private final EventLoopGroup boss;
     private final EventLoopGroup worker;
 
@@ -20,12 +20,12 @@ public final class ServerEventLoopGroups {
         this.worker = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
     }
 
+    @Override
     @PreDestroy
-    public void shutdownGracefullySync() {
+    public void close() {
         Future<?> bossShutdown = boss.shutdownGracefully();
         Future<?> workerShutdown = worker.shutdownGracefully();
         bossShutdown.syncUninterruptibly();
         workerShutdown.syncUninterruptibly();
     }
-    
 }
