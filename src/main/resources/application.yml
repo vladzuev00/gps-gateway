@@ -3,11 +3,11 @@ gps-server:
   worker-event-loop-count: 8
   protocols:
     mango:
-      port: 5003
-      read-timeout: 4m
-    cherry:
       port: 5001
       read-timeout: 2m
-    lime:
+    cherry:
       port: 5002
       read-timeout: 3m
+    lime:
+      port: 5003
+      read-timeout: 4m

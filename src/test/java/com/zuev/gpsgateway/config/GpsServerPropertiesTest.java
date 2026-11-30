@@ -21,9 +21,9 @@ public final class GpsServerPropertiesTest {
                 1,
                 2,
                 new ProtocolsProperties(
-                        new ProtocolProperties(3, ofSeconds(3)),
                         new ProtocolProperties(1, ofSeconds(1)),
-                        new ProtocolProperties(2, ofSeconds(2))
+                        new ProtocolProperties(2, ofSeconds(2)),
+                        new ProtocolProperties(3, ofSeconds(3))
                 )
         );
         assertEquals(expected, properties);
