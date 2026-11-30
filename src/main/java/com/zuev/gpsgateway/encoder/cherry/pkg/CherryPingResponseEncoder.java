@@ -4,7 +4,7 @@ import com.zuev.gpsgateway.model.cherry.CherryPingResponse;
 import org.springframework.stereotype.Component;
 
 @Component
-public final class CherryPingResponseEncoder extends CherryResponseEncoder<CherryPingResponse> {
+public final class CherryPingResponseEncoder extends CherryPackageEncoder<CherryPingResponse> {
     private static final String PREFIX = "@APING@";
 
     public CherryPingResponseEncoder() {
