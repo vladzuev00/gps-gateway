@@ -5,7 +5,7 @@ import com.zuev.gpsgateway.config.GpsServerProperties;
 import com.zuev.gpsgateway.decoder.cherry.CherryProtocolDecoder;
 import com.zuev.gpsgateway.decoder.cherry.pkg.CherryPackageDecoder;
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;
-import com.zuev.gpsgateway.encoder.cherry.pkg.CherryResponseEncoder;
+import com.zuev.gpsgateway.encoder.cherry.pkg.CherryPackageEncoder;
 import com.zuev.gpsgateway.exceptionhandler.cherry.CherryExceptionHandler;
 import com.zuev.gpsgateway.handler.base.ProtocolHandler;
 import com.zuev.gpsgateway.handler.cherry.pkg.CherryBlackBoxPackageHandler;
@@ -19,7 +19,7 @@ import java.util.List;
 @Component
 public final class CherryProtocolChannelInitializer extends ProtocolChannelInitializer {
     private final List<CherryPackageDecoder> packageDecoders;
-    private final List<CherryResponseEncoder<?>> packageEncoders;
+    private final List<CherryPackageEncoder<?>> packageEncoders;
     private final CherryLoginPackageHandler loginPackageHandler;
     private final CherryPingPackageHandler pingPackageHandler;
     private final CherryDataPackageHandler dataPackageHandler;
@@ -27,7 +27,7 @@ public final class CherryProtocolChannelInitializer extends ProtocolChannelIniti
 
     public CherryProtocolChannelInitializer(GpsServerProperties properties,
                                             List<CherryPackageDecoder> packageDecoders,
-                                            List<CherryResponseEncoder<?>> packageEncoders,
+                                            List<CherryPackageEncoder<?>> packageEncoders,
                                             CherryLoginPackageHandler loginPackageHandler,
                                             CherryPingPackageHandler pingPackageHandler,
                                             CherryDataPackageHandler dataPackageHandler,
