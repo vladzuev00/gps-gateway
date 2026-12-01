@@ -13,6 +13,7 @@ import io.netty.channel.ServerChannel;
 import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GlobalEventExecutor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -27,6 +28,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "gps-server", name = "enabled", havingValue = "true", matchIfMissing = true)
 public final class GpsServer implements SmartLifecycle {
+    private static final Future<Void> COMPLETED_FUTURE = GlobalEventExecutor.INSTANCE.newSucceededFuture(null);
+
     private final GpsServerProperties properties;
     private final MangoProtocolChannelInitializer mangoChannelInitializer;
     private final CherryProtocolChannelInitializer cherryChannelInitializer;
@@ -128,18 +131,13 @@ public final class GpsServer implements SmartLifecycle {
     }
 
     private void shutdownEventLoopGroups() {
-        Future<?> bossShutdown = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : null;
-        Future<?> workerShutdown = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : null;
-
+        var bossShutdown = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : COMPLETED_FUTURE;
+        var workerShutdown = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : COMPLETED_FUTURE;
         try {
-            if (bossShutdown != null) {
-                bossShutdown.syncUninterruptibly();
-            }
+            bossShutdown.syncUninterruptibly();
         } finally {
             try {
-                if (workerShutdown != null) {
-                    workerShutdown.syncUninterruptibly();
-                }
+                workerShutdown.syncUninterruptibly();
             } finally {
                 bossEventLoopGroup = null;
                 workerEventLoopGroup = null;
