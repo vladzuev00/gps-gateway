@@ -112,25 +112,14 @@ public final class GpsServer implements SmartLifecycle {
                                               ProtocolChannelInitializer childChannelInitializer,
                                               int port) {
         ChannelFuture portBindingFuture = serverBootstrap.childHandler(childChannelInitializer).bind(port);
-        try {
-            portBindingFuture.awaitUninterruptibly();
-            if (!portBindingFuture.isSuccess()) {
-                throw new IllegalStateException(
-                        "Failed to bind %s server channel to port %d".formatted(protocolName, port),
-                        portBindingFuture.cause()
-                );
-            }
-            ServerChannel serverChannel = (ServerChannel) portBindingFuture.channel();
-            log.info("{} server started on port {}", protocolName, port);
-            return serverChannel;
-        } catch (Throwable exception) {
-            try {
-                portBindingFuture.channel().close().syncUninterruptibly();
-            } catch (Throwable closeException) {
-                exception.addSuppressed(closeException);
-            }
-            throw exception;
+        if (!portBindingFuture.awaitUninterruptibly().isSuccess()) {
+            throw new IllegalStateException(
+                    "Failed to bind %s server channel to port %d".formatted(protocolName, port),
+                    portBindingFuture.cause()
+            );
         }
+        log.info("{} server started on port {}", protocolName, port);
+        return (ServerChannel) portBindingFuture.channel();
     }
 
     private void closeServerChannels() {
