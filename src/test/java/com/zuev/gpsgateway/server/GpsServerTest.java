@@ -8,7 +8,6 @@ import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolProperties;
 import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolsProperties;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.ServerChannel;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -63,64 +62,76 @@ public final class GpsServerTest {
 
     @Test
     public void serverShouldBeStartedAndStopped() throws Exception {
-        assertFalse(server.isRunning());
+        try {
+            assertFalse(server.isRunning());
 
-        server.start();
+            server.start();
 
-        assertTrue(server.isRunning());
-        ServerResources resources = getResources();
-        assertEquals(3, resources.channels().size());
-        assertEquals(1, StreamSupport.stream(resources.boss().spliterator(), false).count());
-        assertEquals(2, StreamSupport.stream(resources.worker().spliterator(), false).count());
-        assertEquals(3, resources.channels().stream().map(ServerChannel::localAddress).distinct().count());
-        for (ServerChannel channel : resources.channels()) {
-            assertTrue(channel.isActive());
-        }
+            assertTrue(server.isRunning());
+            ServerResources resources = getResources();
+            assertEquals(3, resources.channels().size());
+            assertEquals(1, StreamSupport.stream(resources.boss().spliterator(), false).count());
+            assertEquals(2, StreamSupport.stream(resources.worker().spliterator(), false).count());
+            assertEquals(3, resources.channels().stream().map(ServerChannel::localAddress).distinct().count());
+            for (ServerChannel channel : resources.channels()) {
+                assertTrue(channel.isActive());
+            }
 
-        try (Socket mangoConnection = connect(resources.channels().get(0));
-             Socket cherryConnection = connect(resources.channels().get(1));
-             Socket limeConnection = connect(resources.channels().get(2))) {
-            verify(mockedMangoChannelInitializer, timeout(2_000)).handlerAdded(any());
-            verify(mockedCherryChannelInitializer, timeout(2_000)).handlerAdded(any());
-            verify(mockedLimeChannelInitializer, timeout(2_000)).handlerAdded(any());
+            try (Socket mangoConnection = connect(resources.channels().get(0));
+                 Socket cherryConnection = connect(resources.channels().get(1));
+                 Socket limeConnection = connect(resources.channels().get(2))) {
+                verify(mockedMangoChannelInitializer, timeout(2_000)).handlerAdded(any());
+                verify(mockedCherryChannelInitializer, timeout(2_000)).handlerAdded(any());
+                verify(mockedLimeChannelInitializer, timeout(2_000)).handlerAdded(any());
 
+                server.stop();
+
+                assertStopped(resources);
+            }
+        } finally {
             server.stop();
-
-            assertStopped(resources);
         }
     }
 
     @Test
     public void runningServerShouldNotBeStartedAgain() {
-        server.start();
-        ServerResources expectedResources = getResources();
+        try {
+            server.start();
+            ServerResources expectedResources = getResources();
 
-        server.start();
+            server.start();
 
-        assertTrue(server.isRunning());
-        ServerResources actualResources = getResources();
-        assertSame(expectedResources.boss(), actualResources.boss());
-        assertSame(expectedResources.worker(), actualResources.worker());
-        assertEquals(expectedResources.channels(), actualResources.channels());
+            assertTrue(server.isRunning());
+            ServerResources actualResources = getResources();
+            assertSame(expectedResources.boss(), actualResources.boss());
+            assertSame(expectedResources.worker(), actualResources.worker());
+            assertEquals(expectedResources.channels(), actualResources.channels());
+        } finally {
+            server.stop();
+        }
     }
 
     @Test
     public void serverShouldBeRestartedAfterStopping() {
-        server.start();
-        ServerResources previousResources = getResources();
-        server.stop();
-        assertStopped(previousResources);
+        try {
+            server.start();
+            ServerResources previousResources = getResources();
+            server.stop();
+            assertStopped(previousResources);
 
-        server.start();
+            server.start();
 
-        assertTrue(server.isRunning());
-        ServerResources actualResources = getResources();
-        assertNotSame(previousResources.boss(), actualResources.boss());
-        assertNotSame(previousResources.worker(), actualResources.worker());
-        assertEquals(3, actualResources.channels().size());
-        for (ServerChannel channel : actualResources.channels()) {
-            assertTrue(channel.isActive());
-            assertFalse(previousResources.channels().contains(channel));
+            assertTrue(server.isRunning());
+            ServerResources actualResources = getResources();
+            assertNotSame(previousResources.boss(), actualResources.boss());
+            assertNotSame(previousResources.worker(), actualResources.worker());
+            assertEquals(3, actualResources.channels().size());
+            for (ServerChannel channel : actualResources.channels()) {
+                assertTrue(channel.isActive());
+                assertFalse(previousResources.channels().contains(channel));
+            }
+        } finally {
+            server.stop();
         }
     }
 
@@ -147,19 +158,23 @@ public final class GpsServerTest {
                 return invocation.callRealMethod();
             }).when(server).stop();
 
-            IllegalStateException actual = assertThrows(IllegalStateException.class, server::start);
+            try {
+                IllegalStateException actual = assertThrows(IllegalStateException.class, server::start);
 
-            String protocolName = List.of("Mango", "Cherry", "Lime").get(givenProtocolIndex);
-            assertEquals(
-                    "Failed to bind %s server channel to port %d"
-                            .formatted(protocolName, givenOccupiedSocket.getLocalPort()),
-                    actual.getMessage()
-            );
-            assertInstanceOf(BindException.class, actual.getCause());
-            assertEquals(1, resourcesBeforeStop.size());
-            ServerResources resources = resourcesBeforeStop.getFirst();
-            assertEquals(givenProtocolIndex, resources.channels().size());
-            assertStopped(resources);
+                String protocolName = List.of("Mango", "Cherry", "Lime").get(givenProtocolIndex);
+                assertEquals(
+                        "Failed to bind %s server channel to port %d"
+                                .formatted(protocolName, givenOccupiedSocket.getLocalPort()),
+                        actual.getMessage()
+                );
+                assertInstanceOf(BindException.class, actual.getCause());
+                assertEquals(1, resourcesBeforeStop.size());
+                ServerResources resources = resourcesBeforeStop.getFirst();
+                assertEquals(givenProtocolIndex, resources.channels().size());
+                assertStopped(resources);
+            } finally {
+                server.stop();
+            }
         }
     }
 
