@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.SmartLifecycle;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -110,23 +109,23 @@ public final class GpsServer implements SmartLifecycle {
 
     private ServerChannel createServerChannel(ServerBootstrap serverBootstrap,
                                               String protocolName,
-                                              ProtocolChannelInitializer protocolChannelInitializer,
+                                              ProtocolChannelInitializer childChannelInitializer,
                                               int port) {
-        ChannelFuture bindingFuture = serverBootstrap.childHandler(protocolChannelInitializer).bind(port);
+        ChannelFuture portBindingFuture = serverBootstrap.childHandler(childChannelInitializer).bind(port);
         try {
-            bindingFuture.awaitUninterruptibly();
-            if (!bindingFuture.isSuccess()) {
+            portBindingFuture.awaitUninterruptibly();
+            if (!portBindingFuture.isSuccess()) {
                 throw new IllegalStateException(
-                        "Failed to start %s server on port %d".formatted(protocolName, port),
-                        bindingFuture.cause()
+                        "Failed to bind %s server channel to port %d".formatted(protocolName, port),
+                        portBindingFuture.cause()
                 );
             }
-            ServerChannel serverChannel = (ServerChannel) bindingFuture.channel();
+            ServerChannel serverChannel = (ServerChannel) portBindingFuture.channel();
             log.info("{} server started on port {}", protocolName, port);
             return serverChannel;
         } catch (Throwable exception) {
             try {
-                bindingFuture.channel().close().syncUninterruptibly();
+                portBindingFuture.channel().close().syncUninterruptibly();
             } catch (Throwable closeException) {
                 exception.addSuppressed(closeException);
             }
