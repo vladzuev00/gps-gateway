@@ -61,11 +61,6 @@ public final class GpsServerTest {
         );
     }
 
-    @AfterEach
-    public void stopServer() {
-        server.stop();
-    }
-
     @Test
     public void serverShouldBeStartedAndStopped() throws Exception {
         assertFalse(server.isRunning());
