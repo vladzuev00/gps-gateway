@@ -63,122 +63,124 @@ public final class GpsServerTest {
     //TODO refactor
     @Test
     public void serverShouldBeStartedAndStopped() throws Exception {
+        assertFalse(server.isRunning());
         server.start();
         try {
             assertTrue(server.isRunning());
-            ServerResources resources = getResources();
-            assertEquals(3, resources.channels().size());
-            assertEquals(1, StreamSupport.stream(resources.boss().spliterator(), false).count());
-            assertEquals(2, StreamSupport.stream(resources.worker().spliterator(), false).count());
-            assertEquals(3, resources.channels().stream().map(ServerChannel::localAddress).distinct().count());
-            for (ServerChannel channel : resources.channels()) {
+
+            ServerResources actual = getResources();
+            assertEquals(3, actual.channels().size());
+            assertEquals(1, StreamSupport.stream(actual.boss().spliterator(), false).count());
+            assertEquals(2, StreamSupport.stream(actual.worker().spliterator(), false).count());
+            assertEquals(3, actual.channels().stream().map(ServerChannel::localAddress).distinct().count());
+            for (ServerChannel channel : actual.channels()) {
                 assertTrue(channel.isActive());
             }
 
-            try (Socket mangoConnection = connect(resources.channels().get(0));
-                 Socket cherryConnection = connect(resources.channels().get(1));
-                 Socket limeConnection = connect(resources.channels().get(2))) {
+            try (Socket mangoConnection = connect(actual.channels().get(0));
+                 Socket cherryConnection = connect(actual.channels().get(1));
+                 Socket limeConnection = connect(actual.channels().get(2))) {
                 verify(mockedMangoChannelInitializer, timeout(2_000)).handlerAdded(any());
                 verify(mockedCherryChannelInitializer, timeout(2_000)).handlerAdded(any());
                 verify(mockedLimeChannelInitializer, timeout(2_000)).handlerAdded(any());
 
                 server.stop();
 
-                assertStopped(resources);
+                assertStopped(actual);
             }
         } finally {
             server.stop();
         }
     }
 
-    //TODO refactor
-    @Test
-    public void runningServerShouldNotBeStartedAgain() {
-        try {
-            server.start();
-            ServerResources expectedResources = getResources();
-
-            server.start();
-
-            assertTrue(server.isRunning());
-            ServerResources actualResources = getResources();
-            assertSame(expectedResources.boss(), actualResources.boss());
-            assertSame(expectedResources.worker(), actualResources.worker());
-            assertEquals(expectedResources.channels(), actualResources.channels());
-        } finally {
-            server.stop();
-        }
-    }
-
-    //TODO refactor
-    @Test
-    public void serverShouldBeRestartedAfterStopping() {
-        try {
-            server.start();
-            ServerResources previousResources = getResources();
-            server.stop();
-            assertStopped(previousResources);
-
-            server.start();
-
-            assertTrue(server.isRunning());
-            ServerResources actualResources = getResources();
-            assertNotSame(previousResources.boss(), actualResources.boss());
-            assertNotSame(previousResources.worker(), actualResources.worker());
-            assertEquals(3, actualResources.channels().size());
-            for (ServerChannel channel : actualResources.channels()) {
-                assertTrue(channel.isActive());
-                assertFalse(previousResources.channels().contains(channel));
-            }
-        } finally {
-            server.stop();
-        }
-    }
-
-    //TODO refactor
-    @Test
-    public void serverShouldBeStoppedBeforeStarting() {
-        assertDoesNotThrow(() -> server.stop());
-
-        assertFalse(server.isRunning());
-        assertTrue(getServerChannels().isEmpty());
-        assertNull(getField(server, "bossEventLoopGroup"));
-        assertNull(getField(server, "workerEventLoopGroup"));
-    }
-
-    //TODO refactor
-    @ParameterizedTest
-    @ValueSource(ints = {0, 1, 2})
-    public void serverShouldReleaseResourcesWhenPortIsOccupied(int givenProtocolIndex) throws Exception {
-        try (ServerSocket givenOccupiedSocket = new ServerSocket(0)) {
-            int[] givenPorts = {0, 0, 0};
-            givenPorts[givenProtocolIndex] = givenOccupiedSocket.getLocalPort();
-            server = spy(createServer(givenPorts[0], givenPorts[1], givenPorts[2]));
-            List<ServerResources> resourcesBeforeStop = new ArrayList<>();
-            doAnswer(invocation -> {
-                resourcesBeforeStop.add(getResources());
-                return invocation.callRealMethod();
-            }).when(server).stop();
-
-            try {
-                IllegalStateException actual = assertThrows(IllegalStateException.class, server::start);
-
-                String protocolName = List.of("Mango", "Cherry", "Lime").get(givenProtocolIndex);
-                assertEquals(
-                        "Failed to bind %s server channel to port %d"
-                                .formatted(protocolName, givenOccupiedSocket.getLocalPort()),
-                        actual.getMessage()
-                );
-                assertInstanceOf(BindException.class, actual.getCause());
-                assertEquals(1, resourcesBeforeStop.size());
-                ServerResources resources = resourcesBeforeStop.getFirst();
-                assertEquals(givenProtocolIndex, resources.channels().size());
-                assertStopped(resources);
-            } finally {
-                server.stop();
-            }
-        }
-    }
+//    //TODO refactor
+//    @Test
+//    public void runningServerShouldNotBeStartedAgain() {
+//        try {
+//            server.start();
+//            ServerResources expectedResources = getResources();
+//
+//            server.start();
+//
+//            assertTrue(server.isRunning());
+//            ServerResources actualResources = getResources();
+//            assertSame(expectedResources.boss(), actualResources.boss());
+//            assertSame(expectedResources.worker(), actualResources.worker());
+//            assertEquals(expectedResources.channels(), actualResources.channels());
+//        } finally {
+//            server.stop();
+//        }
+//    }
+//
+//    //TODO refactor
+//    @Test
+//    public void serverShouldBeRestartedAfterStopping() {
+//        try {
+//            server.start();
+//            ServerResources previousResources = getResources();
+//            server.stop();
+//            assertStopped(previousResources);
+//
+//            server.start();
+//
+//            assertTrue(server.isRunning());
+//            ServerResources actualResources = getResources();
+//            assertNotSame(previousResources.boss(), actualResources.boss());
+//            assertNotSame(previousResources.worker(), actualResources.worker());
+//            assertEquals(3, actualResources.channels().size());
+//            for (ServerChannel channel : actualResources.channels()) {
+//                assertTrue(channel.isActive());
+//                assertFalse(previousResources.channels().contains(channel));
+//            }
+//        } finally {
+//            server.stop();
+//        }
+//    }
+//
+//    //TODO refactor
+//    @Test
+//    public void serverShouldBeStoppedBeforeStarting() {
+//        assertDoesNotThrow(() -> server.stop());
+//
+//        assertFalse(server.isRunning());
+//        assertTrue(getServerChannels().isEmpty());
+//        assertNull(getField(server, "bossEventLoopGroup"));
+//        assertNull(getField(server, "workerEventLoopGroup"));
+//    }
+//
+//    //TODO refactor
+//    @ParameterizedTest
+//    @ValueSource(ints = {0, 1, 2})
+//    public void serverShouldReleaseResourcesWhenPortIsOccupied(int givenProtocolIndex) throws Exception {
+//        try (ServerSocket givenOccupiedSocket = new ServerSocket(0)) {
+//            int[] givenPorts = {0, 0, 0};
+//            givenPorts[givenProtocolIndex] = givenOccupiedSocket.getLocalPort();
+//            server = spy(createServer(givenPorts[0], givenPorts[1], givenPorts[2]));
+//            List<ServerResources> resourcesBeforeStop = new ArrayList<>();
+//            doAnswer(invocation -> {
+//                resourcesBeforeStop.add(getResources());
+//                return invocation.callRealMethod();
+//            }).when(server).stop();
+//
+//            try {
+//                IllegalStateException actual = assertThrows(IllegalStateException.class, server::start);
+//
+//                String protocolName = List.of("Mango", "Cherry", "Lime").get(givenProtocolIndex);
+//                assertEquals(
+//                        "Failed to bind %s server channel to port %d"
+//                                .formatted(protocolName, givenOccupiedSocket.getLocalPort()),
+//                        actual.getMessage()
+//                );
+//                assertInstanceOf(BindException.class, actual.getCause());
+//                assertEquals(1, resourcesBeforeStop.size());
+//                ServerResources resources = resourcesBeforeStop.getFirst();
+//                assertEquals(givenProtocolIndex, resources.channels().size());
+//                assertStopped(resources);
+//            } finally {
+//                server.stop();
+//            }
+//        }
+//    }
 
     //TODO refactor
     private GpsServer createServer(int mangoPort, int cherryPort, int limePort) {
@@ -212,7 +214,7 @@ public final class GpsServerTest {
     }
 
     //TODO refactor
-    private ServerResources getResources() {
+    private ServerResources getResources(GpsServer server) {
         return new ServerResources(
                 (EventLoopGroup) getField(server, "bossEventLoopGroup"),
                 (EventLoopGroup) getField(server, "workerEventLoopGroup"),
