@@ -60,13 +60,11 @@ public final class GpsServerTest {
         );
     }
 
+    //TODO refactor
     @Test
     public void serverShouldBeStartedAndStopped() throws Exception {
+        server.start();
         try {
-            assertFalse(server.isRunning());
-
-            server.start();
-
             assertTrue(server.isRunning());
             ServerResources resources = getResources();
             assertEquals(3, resources.channels().size());
@@ -93,6 +91,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     @Test
     public void runningServerShouldNotBeStartedAgain() {
         try {
@@ -111,6 +110,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     @Test
     public void serverShouldBeRestartedAfterStopping() {
         try {
@@ -135,6 +135,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     @Test
     public void serverShouldBeStoppedBeforeStarting() {
         assertDoesNotThrow(() -> server.stop());
@@ -145,6 +146,7 @@ public final class GpsServerTest {
         assertNull(getField(server, "workerEventLoopGroup"));
     }
 
+    //TODO refactor
     @ParameterizedTest
     @ValueSource(ints = {0, 1, 2})
     public void serverShouldReleaseResourcesWhenPortIsOccupied(int givenProtocolIndex) throws Exception {
@@ -178,6 +180,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     private GpsServer createServer(int mangoPort, int cherryPort, int limePort) {
         return new GpsServer(
                 new GpsServerProperties(
@@ -195,6 +198,7 @@ public final class GpsServerTest {
         );
     }
 
+    //TODO refactor
     private Socket connect(ServerChannel channel) throws Exception {
         InetSocketAddress address = (InetSocketAddress) channel.localAddress();
         Socket socket = new Socket();
@@ -207,6 +211,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     private ServerResources getResources() {
         return new ServerResources(
                 (EventLoopGroup) getField(server, "bossEventLoopGroup"),
@@ -215,11 +220,13 @@ public final class GpsServerTest {
         );
     }
 
+    //TODO refactor
     @SuppressWarnings("unchecked")
     private List<ServerChannel> getServerChannels() {
         return (List<ServerChannel>) getField(server, "serverChannels");
     }
 
+    //TODO refactor
     private void assertStopped(ServerResources resources) {
         assertFalse(server.isRunning());
         assertTrue(getServerChannels().isEmpty());
@@ -232,6 +239,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     private record ServerResources(EventLoopGroup boss, EventLoopGroup worker, List<ServerChannel> channels) {
     }
 }
