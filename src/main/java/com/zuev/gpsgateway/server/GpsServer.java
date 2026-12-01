@@ -128,12 +128,8 @@ public final class GpsServer implements SmartLifecycle {
     }
 
     private void shutdownEventLoopGroups() {
-        Future<?> bossShutdown = bossEventLoopGroup != null
-                ? bossEventLoopGroup.shutdownGracefully()
-                : null;
-        Future<?> workerShutdown = workerEventLoopGroup != null
-                ? workerEventLoopGroup.shutdownGracefully()
-                : null;
+        Future<?> bossShutdown = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : null;
+        Future<?> workerShutdown = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : null;
 
         try {
             if (bossShutdown != null) {
