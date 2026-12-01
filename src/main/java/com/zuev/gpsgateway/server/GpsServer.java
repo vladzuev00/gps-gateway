@@ -48,9 +48,9 @@ public final class GpsServer implements SmartLifecycle {
             ServerBootstrap serverBootstrap = new ServerBootstrap()
                     .group(bossEventLoopGroup, workerEventLoopGroup)
                     .channel(NioServerSocketChannel.class);
-            bindProtocolToPort(serverBootstrap, "Mango", mangoChannelInitializer, properties.protocols().mango().port());
-            bindProtocolToPort(serverBootstrap, "Cherry", cherryChannelInitializer, properties.protocols().cherry().port());
-            bindProtocolToPort(serverBootstrap, "Lime", limeChannelInitializer, properties.protocols().lime().port());
+            serverChannels.add(createMangoServerChannel(serverBootstrap));
+            serverChannels.add(createCherryServerChannel(serverBootstrap));
+            serverChannels.add(createLimeServerChannel(serverBootstrap));
             running = true;
         } catch (Throwable exception) {
             try {
@@ -77,33 +77,61 @@ public final class GpsServer implements SmartLifecycle {
     }
 
     @Override
-    public void stop(@NonNull Runnable callback) {
-        try {
-            stop();
-        } finally {
-            callback.run();
-        }
-    }
-
-    @Override
     public synchronized boolean isRunning() {
         return running;
     }
 
-    private void bindProtocolToPort(ServerBootstrap serverBootstrap,
-                                    String protocolName,
-                                    ProtocolChannelInitializer protocolChannelInitializer,
-                                    int port) {
+    private ServerChannel createMangoServerChannel(ServerBootstrap serverBootstrap) {
+        return createServerChannel(
+                serverBootstrap,
+                "Mango",
+                mangoChannelInitializer,
+                properties.protocols().mango().port()
+        );
+    }
+
+    private ServerChannel createCherryServerChannel(ServerBootstrap serverBootstrap) {
+        return createServerChannel(
+                serverBootstrap,
+                "Cherry",
+                cherryChannelInitializer,
+                properties.protocols().cherry().port()
+        );
+    }
+
+    private ServerChannel createLimeServerChannel(ServerBootstrap serverBootstrap) {
+        return createServerChannel(
+                serverBootstrap,
+                "Lime",
+                limeChannelInitializer,
+                properties.protocols().lime().port()
+        );
+    }
+
+    private ServerChannel createServerChannel(ServerBootstrap serverBootstrap,
+                                              String protocolName,
+                                              ProtocolChannelInitializer protocolChannelInitializer,
+                                              int port) {
         ChannelFuture bindingFuture = serverBootstrap.childHandler(protocolChannelInitializer).bind(port);
-        serverChannels.add((ServerChannel) bindingFuture.channel());
-        bindingFuture.awaitUninterruptibly();
-        if (!bindingFuture.isSuccess()) {
-            throw new IllegalStateException(
-                    "Failed to start %s server on port %d".formatted(protocolName, port),
-                    bindingFuture.cause()
-            );
+        try {
+            bindingFuture.awaitUninterruptibly();
+            if (!bindingFuture.isSuccess()) {
+                throw new IllegalStateException(
+                        "Failed to start %s server on port %d".formatted(protocolName, port),
+                        bindingFuture.cause()
+                );
+            }
+            ServerChannel serverChannel = (ServerChannel) bindingFuture.channel();
+            log.info("{} server started on port {}", protocolName, port);
+            return serverChannel;
+        } catch (Throwable exception) {
+            try {
+                bindingFuture.channel().close().syncUninterruptibly();
+            } catch (Throwable closeException) {
+                exception.addSuppressed(closeException);
+            }
+            throw exception;
         }
-        log.info("{} server started on port {}", protocolName, port);
     }
 
     private void closeServerChannels() {
