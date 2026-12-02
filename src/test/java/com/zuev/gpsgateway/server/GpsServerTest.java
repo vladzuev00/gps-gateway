@@ -24,6 +24,7 @@ import static java.util.stream.StreamSupport.stream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+//TODO refactor
 @ExtendWith(MockitoExtension.class)
 public final class GpsServerTest {
 
@@ -38,6 +39,7 @@ public final class GpsServerTest {
 
     private GpsServer server;
 
+    //TODO refactor
     @BeforeEach
     public void initializeServer() {
         server = new GpsServer(
@@ -56,6 +58,7 @@ public final class GpsServerTest {
         );
     }
 
+    //TODO refactor
     @Test
     public void serverShouldBeStartedAndStopped()
             throws Exception {
@@ -96,6 +99,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     @Test
     public void runningServerShouldNotBeStartedAgain() {
         server.start();
@@ -115,31 +119,44 @@ public final class GpsServerTest {
         }
     }
 
-//    //TODO refactor
-//    @Test
-//    public void serverShouldBeRestartedAfterStopping() {
-//        try {
-//            server.start();
-//            ServerResources previousResources = getResources();
-//            server.stop();
-//            assertStopped(previousResources);
-//
-//            server.start();
-//
-//            assertTrue(server.isRunning());
-//            ServerResources actualResources = getResources();
-//            assertNotSame(previousResources.bossEventLoopGroup(), actualResources.bossEventLoopGroup());
-//            assertNotSame(previousResources.workerEventLoopGroup(), actualResources.workerEventLoopGroup());
-//            assertEquals(3, actualResources.serverChannels().size());
-//            for (ServerChannel channel : actualResources.serverChannels()) {
-//                assertTrue(channel.isActive());
-//                assertFalse(previousResources.serverChannels().contains(channel));
-//            }
-//        } finally {
-//            server.stop();
-//        }
-//    }
-//
+    //TODO refactor
+    @Test
+    public void serverShouldBeRestartedAfterStopping() {
+        try {
+            server.start();
+            GpsServerResources resourcesAfterFirstStart = getResources(server);
+            server.stop();
+
+            GpsServerResources resourcesAfterStop = getResources(server);
+            assertFalse(server.isRunning());
+            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
+            assertNull(resourcesAfterStop.bossEventLoopGroup());
+            assertNull(resourcesAfterStop.workerEventLoopGroup());
+            //noinspection resource
+            assertTrue(resourcesAfterFirstStart.bossEventLoopGroup().isTerminated());
+            //noinspection resource
+            assertTrue(resourcesAfterFirstStart.workerEventLoopGroup().isTerminated());
+            assertTrue(isAllClosed(resourcesAfterFirstStart.serverChannels()));
+
+            server.start();
+
+            assertTrue(server.isRunning());
+            GpsServerResources resourcesAfterSecondStart = getResources(server);
+            assertNotSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
+            assertNotSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
+            assertEquals(3, resourcesAfterSecondStart.serverChannels().size());
+            assertEquals(1, countEventLoops(resourcesAfterSecondStart.bossEventLoopGroup()));
+            assertEquals(2, countEventLoops(resourcesAfterSecondStart.workerEventLoopGroup()));
+            assertEquals(List.of(3, 4, 5), getPorts(resourcesAfterSecondStart.serverChannels()));
+            assertTrue(isAllActive(resourcesAfterSecondStart.serverChannels()));
+            for (ServerChannel channel : resourcesAfterSecondStart.serverChannels()) {
+                assertFalse(resourcesAfterFirstStart.serverChannels().contains(channel));
+            }
+        } finally {
+            server.stop();
+        }
+    }
+
 //    //TODO refactor
 //    @Test
 //    public void serverShouldBeStoppedBeforeStarting() {
