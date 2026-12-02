@@ -184,19 +184,22 @@ public final class GpsServerTest {
 //        }
 //    }
 
+    //TODO refactor
     @SuppressWarnings("unchecked")
     private GpsServerResources getResources(GpsServer server) {
         return new GpsServerResources(
-                (List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels"),
+                List.copyOf((List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels")),
                 (EventLoopGroup) ReflectionTestUtils.getField(server, "bossEventLoopGroup"),
                 (EventLoopGroup) ReflectionTestUtils.getField(server, "workerEventLoopGroup")
         );
     }
 
+    //TODO refactor
     private long countEventLoops(EventLoopGroup group) {
         return stream(group.spliterator(), false).count();
     }
 
+    //TODO refactor
     private List<Integer> getPorts(List<ServerChannel> serverChannels) {
         return serverChannels.stream()
                 .map(channel -> (InetSocketAddress) channel.localAddress())
@@ -204,6 +207,7 @@ public final class GpsServerTest {
                 .toList();
     }
 
+    //TODO refactor
     private boolean isAllActive(List<ServerChannel> serverChannels) {
         return serverChannels.stream().allMatch(Channel::isActive);
     }
@@ -221,6 +225,7 @@ public final class GpsServerTest {
         }
     }
 
+    //TODO refactor
     private boolean isAllClosed(List<ServerChannel> serverChannels) {
         return serverChannels.stream().noneMatch(Channel::isOpen);
     }
@@ -253,6 +258,7 @@ public final class GpsServerTest {
 //        }
 //    }
 
+    //TODO refactor
     private record GpsServerResources(List<ServerChannel> serverChannels,
                                       EventLoopGroup bossEventLoopGroup,
                                       EventLoopGroup workerEventLoopGroup) {
