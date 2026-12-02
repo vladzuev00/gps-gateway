@@ -56,7 +56,6 @@ public final class GpsServerTest {
         );
     }
 
-    //TODO refactor
     @Test
     public void serverShouldBeStartedAndStopped()
             throws Exception {
@@ -65,16 +64,16 @@ public final class GpsServerTest {
         try {
             assertTrue(server.isRunning());
 
-            GpsServerResources actualResourcesAfterStart = getResources(server);
-            assertEquals(3, actualResourcesAfterStart.serverChannels().size());
-            assertEquals(1, countEventLoops(actualResourcesAfterStart.bossEventLoopGroup()));
-            assertEquals(2, countEventLoops(actualResourcesAfterStart.workerEventLoopGroup()));
-            assertEquals(List.of(3, 4, 5), getPorts(actualResourcesAfterStart.serverChannels()));
-            assertTrue(isAllActive(actualResourcesAfterStart.serverChannels()));
+            GpsServerResources resourcesAfterStart = getResources(server);
+            assertEquals(3, resourcesAfterStart.serverChannels().size());
+            assertEquals(1, countEventLoops(resourcesAfterStart.bossEventLoopGroup()));
+            assertEquals(2, countEventLoops(resourcesAfterStart.workerEventLoopGroup()));
+            assertEquals(List.of(3, 4, 5), getPorts(resourcesAfterStart.serverChannels()));
+            assertTrue(isAllActive(resourcesAfterStart.serverChannels()));
 
-            try (Socket ignored = connect(actualResourcesAfterStart.serverChannels().get(0));
-                 Socket ignored1 = connect(actualResourcesAfterStart.serverChannels().get(1));
-                 Socket ignored2 = connect(actualResourcesAfterStart.serverChannels().get(2))) {
+            try (Socket ignored = connect(resourcesAfterStart.serverChannels().get(0));
+                 Socket ignored1 = connect(resourcesAfterStart.serverChannels().get(1));
+                 Socket ignored2 = connect(resourcesAfterStart.serverChannels().get(2))) {
                 verify(mockedMangoChannelInitializer, timeout(2_000)).handlerAdded(any());
                 verify(mockedCherryChannelInitializer, timeout(2_000)).handlerAdded(any());
                 verify(mockedLimeChannelInitializer, timeout(2_000)).handlerAdded(any());
@@ -82,14 +81,16 @@ public final class GpsServerTest {
 
             server.stop();
 
-            GpsServerResources actualResourcesAfterStop = getResources(server);
+            GpsServerResources resourcesAfterStop = getResources(server);
             assertFalse(server.isRunning());
-            assertTrue(actualResourcesAfterStop.serverChannels().isEmpty());
-            assertNull(actualResourcesAfterStop.bossEventLoopGroup());
-            assertNull(actualResourcesAfterStop.workerEventLoopGroup());
-            assertTrue(actualResourcesAfterStart.bossEventLoopGroup().isTerminated());
-            assertTrue(actualResourcesAfterStart.workerEventLoopGroup().isTerminated());
-            assertTrue(isAllClosed(actualResourcesAfterStart.serverChannels()));
+            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
+            assertNull(resourcesAfterStop.bossEventLoopGroup());
+            assertNull(resourcesAfterStop.workerEventLoopGroup());
+            //noinspection resource
+            assertTrue(resourcesAfterStart.bossEventLoopGroup().isTerminated());
+            //noinspection resource
+            assertTrue(resourcesAfterStart.workerEventLoopGroup().isTerminated());
+            assertTrue(isAllClosed(resourcesAfterStart.serverChannels()));
         } finally {
             server.stop();
         }
