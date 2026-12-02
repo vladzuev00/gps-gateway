@@ -96,25 +96,25 @@ public final class GpsServerTest {
         }
     }
 
-//    //TODO refactor
-//    @Test
-//    public void runningServerShouldNotBeStartedAgain() {
-//        try {
-//            server.start();
-//            ServerResources expectedResources = getResources();
-//
-//            server.start();
-//
-//            assertTrue(server.isRunning());
-//            ServerResources actualResources = getResources();
-//            assertSame(expectedResources.bossEventLoopGroup(), actualResources.bossEventLoopGroup());
-//            assertSame(expectedResources.workerEventLoopGroup(), actualResources.workerEventLoopGroup());
-//            assertEquals(expectedResources.serverChannels(), actualResources.serverChannels());
-//        } finally {
-//            server.stop();
-//        }
-//    }
-//
+    @Test
+    public void runningServerShouldNotBeStartedAgain() {
+        server.start();
+        try {
+            GpsServerResources resourcesAfterFirstStart = getResources(server);
+
+            server.start();
+
+            GpsServerResources resourcesAfterSecondStart = getResources(server);
+            assertTrue(server.isRunning());
+            assertSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
+            assertSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
+            assertEquals(resourcesAfterFirstStart.serverChannels(), resourcesAfterSecondStart.serverChannels());
+            assertTrue(isAllActive(resourcesAfterSecondStart.serverChannels()));
+        } finally {
+            server.stop();
+        }
+    }
+
 //    //TODO refactor
 //    @Test
 //    public void serverShouldBeRestartedAfterStopping() {
