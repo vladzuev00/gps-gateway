@@ -213,7 +213,7 @@ public final class GpsServerTest {
             throws Exception {
         Socket socket = new Socket();
         try {
-            socket.connect(new InetSocketAddress(((InetSocketAddress) serverChannel.localAddress()).getPort()), 2_000);
+            socket.connect(new InetSocketAddress("127.0.0.1", ((InetSocketAddress) serverChannel.localAddress()).getPort()), 2_000);
             return socket;
         } catch (Exception exception) {
             socket.close();
