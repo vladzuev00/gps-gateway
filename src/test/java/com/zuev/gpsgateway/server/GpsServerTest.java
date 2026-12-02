@@ -89,7 +89,7 @@ public final class GpsServerTest {
             assertNull(actualResourcesAfterStop.workerEventLoopGroup());
             assertTrue(actualResourcesAfterStart.bossEventLoopGroup().isTerminated());
             assertTrue(actualResourcesAfterStart.workerEventLoopGroup().isTerminated());
-            assertTrue(isAllClosed(actualResourcesAfterStop.serverChannels()));
+            assertTrue(isAllClosed(actualResourcesAfterStart.serverChannels()));
         } finally {
             server.stop();
         }
