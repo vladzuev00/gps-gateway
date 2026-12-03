@@ -120,10 +120,11 @@ public final class GpsServer implements SmartLifecycle {
         return (ServerChannel) portBindingFuture.channel();
     }
 
-    //TODO refactor
     private void closeServerChannels() {
-        List<ChannelFuture> closeFutures = serverChannels.stream().map(ServerChannel::close).toList();
-        closeFutures.forEach(ChannelFuture::syncUninterruptibly);
+        serverChannels.stream()
+                .map(ServerChannel::close)
+                .toList()
+                .forEach(ChannelFuture::syncUninterruptibly);
     }
 
     //TODO refactor
