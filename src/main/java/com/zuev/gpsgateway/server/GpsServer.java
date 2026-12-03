@@ -68,8 +68,13 @@ public final class GpsServer implements SmartLifecycle {
         try {
             closeServerChannels();
         } finally {
-            serverChannels.clear();
-            shutdownEventLoopGroups();
+            try {
+                shutdownEventLoopGroups();
+            } finally {
+                serverChannels.clear();
+                bossEventLoopGroup = null;
+                workerEventLoopGroup = null;
+            }
         }
     }
 
@@ -127,19 +132,13 @@ public final class GpsServer implements SmartLifecycle {
                 .forEach(ChannelFuture::syncUninterruptibly);
     }
 
-    //TODO refactor
     private void shutdownEventLoopGroups() {
         var bossShutdown = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
         var workerShutdown = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
         try {
             bossShutdown.syncUninterruptibly();
         } finally {
-            try {
-                workerShutdown.syncUninterruptibly();
-            } finally {
-                bossEventLoopGroup = null;
-                workerEventLoopGroup = null;
-            }
+            workerShutdown.syncUninterruptibly();
         }
     }
 }
