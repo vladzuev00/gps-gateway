@@ -24,7 +24,6 @@ import static java.util.stream.StreamSupport.stream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-//TODO refactor
 @ExtendWith(MockitoExtension.class)
 public final class GpsServerTest {
 
@@ -39,7 +38,6 @@ public final class GpsServerTest {
 
     private GpsServer server;
 
-    //TODO refactor
     @BeforeEach
     public void initializeServer() {
         server = new GpsServer(

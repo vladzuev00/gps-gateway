@@ -23,7 +23,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-//TODO refactor
 @Slf4j
 @Component
 @RequiredArgsConstructor
