@@ -5,6 +5,7 @@ import com.zuev.gpsgateway.channelinitializer.cherry.CherryProtocolChannelInitia
 import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
 import com.zuev.gpsgateway.config.GpsServerProperties;
+import com.zuev.gpsgateway.exception.ServerChannelCreationException;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
@@ -104,19 +105,18 @@ public final class GpsServer implements SmartLifecycle {
         );
     }
 
-    //TODO refactor
     private ServerChannel createServerChannel(ServerBootstrap serverBootstrap,
                                               String protocolName,
                                               ProtocolChannelInitializer childChannelInitializer,
                                               int port) {
         ChannelFuture portBindingFuture = serverBootstrap.childHandler(childChannelInitializer).bind(port);
         if (!portBindingFuture.awaitUninterruptibly().isSuccess()) {
-            throw new IllegalStateException(
+            throw new ServerChannelCreationException(
                     "Failed to bind %s server channel to port %d".formatted(protocolName, port),
                     portBindingFuture.cause()
             );
         }
-        log.info("{} server started on port {}", protocolName, port);
+        log.info("{} server channel bound to port {}", protocolName, port);
         return (ServerChannel) portBindingFuture.channel();
     }
 
