@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+//TODO refactor
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public final class GpsServer implements SmartLifecycle {
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
 
+    //TODO refactor
     @Override
     public synchronized void start() {
         try {
@@ -63,6 +65,7 @@ public final class GpsServer implements SmartLifecycle {
         }
     }
 
+    //TODO refactor
     @Override
     public synchronized void stop() {
         try {
@@ -78,11 +81,13 @@ public final class GpsServer implements SmartLifecycle {
         }
     }
 
+    //TODO refactor
     @Override
     public synchronized boolean isRunning() {
         return !serverChannels.isEmpty();
     }
 
+    //TODO refactor
     private ServerChannel createMangoServerChannel(ServerBootstrap serverBootstrap) {
         return createServerChannel(
                 serverBootstrap,
@@ -92,6 +97,7 @@ public final class GpsServer implements SmartLifecycle {
         );
     }
 
+    //TODO refactor
     private ServerChannel createCherryServerChannel(ServerBootstrap serverBootstrap) {
         return createServerChannel(
                 serverBootstrap,
@@ -101,6 +107,7 @@ public final class GpsServer implements SmartLifecycle {
         );
     }
 
+    //TODO refactor
     private ServerChannel createLimeServerChannel(ServerBootstrap serverBootstrap) {
         return createServerChannel(
                 serverBootstrap,
@@ -110,6 +117,7 @@ public final class GpsServer implements SmartLifecycle {
         );
     }
 
+    //TODO refactor
     private ServerChannel createServerChannel(ServerBootstrap serverBootstrap,
                                               String protocolName,
                                               ProtocolChannelInitializer childChannelInitializer,
@@ -125,6 +133,7 @@ public final class GpsServer implements SmartLifecycle {
         return (ServerChannel) portBindingFuture.channel();
     }
 
+    //TODO refactor
     private void closeServerChannels() {
         serverChannels.stream()
                 .map(ServerChannel::close)
@@ -132,6 +141,7 @@ public final class GpsServer implements SmartLifecycle {
                 .forEach(ChannelFuture::syncUninterruptibly);
     }
 
+    //TODO refactor
     private void shutdownEventLoopGroups() {
         var bossShutdown = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
         var workerShutdown = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
