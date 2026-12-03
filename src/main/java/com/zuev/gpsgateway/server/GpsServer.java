@@ -77,7 +77,6 @@ public final class GpsServer implements SmartLifecycle {
         return !serverChannels.isEmpty();
     }
 
-    //TODO refactor
     private ServerChannel createMangoServerChannel(ServerBootstrap serverBootstrap) {
         return createServerChannel(
                 serverBootstrap,
@@ -87,7 +86,6 @@ public final class GpsServer implements SmartLifecycle {
         );
     }
 
-    //TODO refactor
     private ServerChannel createCherryServerChannel(ServerBootstrap serverBootstrap) {
         return createServerChannel(
                 serverBootstrap,
@@ -97,7 +95,6 @@ public final class GpsServer implements SmartLifecycle {
         );
     }
 
-    //TODO refactor
     private ServerChannel createLimeServerChannel(ServerBootstrap serverBootstrap) {
         return createServerChannel(
                 serverBootstrap,
