@@ -1,10 +1,7 @@
 package com.zuev.gpsgateway.server;
 
-import com.zuev.gpsgateway.channelinitializer.base.ProtocolChannelInitializer;
-import com.zuev.gpsgateway.channelinitializer.cherry.CherryProtocolChannelInitializer;
-import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitializer;
-import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
 import com.zuev.gpsgateway.config.GpsServerProperties;
+import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
 import com.zuev.gpsgateway.exception.ServerChannelCreationException;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
@@ -33,9 +30,7 @@ public final class GpsServer implements SmartLifecycle {
     private static final Future<Void> SUCCEEDED_FUTURE = GlobalEventExecutor.INSTANCE.newSucceededFuture(null);
 
     private final GpsServerProperties properties;
-    private final MangoProtocolChannelInitializer mangoChannelInitializer;
-    private final CherryProtocolChannelInitializer cherryChannelInitializer;
-    private final LimeProtocolChannelInitializer limeChannelInitializer;
+    private final List<ProtocolServerChannelConfig> protocolServerChannelConfigs;
     private final List<ServerChannel> serverChannels = new ArrayList<>();
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
@@ -52,9 +47,9 @@ public final class GpsServer implements SmartLifecycle {
             ServerBootstrap serverBootstrap = new ServerBootstrap()
                     .group(bossEventLoopGroup, workerEventLoopGroup)
                     .channel(NioServerSocketChannel.class);
-            serverChannels.add(createMangoServerChannel(serverBootstrap));
-            serverChannels.add(createCherryServerChannel(serverBootstrap));
-            serverChannels.add(createLimeServerChannel(serverBootstrap));
+            for (ProtocolServerChannelConfig config : protocolServerChannelConfigs) {
+                serverChannels.add(createServerChannel(serverBootstrap, config));
+            }
         } catch (Throwable exception) {
             try {
                 stop();
@@ -88,41 +83,11 @@ public final class GpsServer implements SmartLifecycle {
     }
 
     //TODO refactor
-    private ServerChannel createMangoServerChannel(ServerBootstrap serverBootstrap) {
-        return createServerChannel(
-                serverBootstrap,
-                "Mango",
-                mangoChannelInitializer,
-                properties.protocols().mango().port()
-        );
-    }
-
-    //TODO refactor
-    private ServerChannel createCherryServerChannel(ServerBootstrap serverBootstrap) {
-        return createServerChannel(
-                serverBootstrap,
-                "Cherry",
-                cherryChannelInitializer,
-                properties.protocols().cherry().port()
-        );
-    }
-
-    //TODO refactor
-    private ServerChannel createLimeServerChannel(ServerBootstrap serverBootstrap) {
-        return createServerChannel(
-                serverBootstrap,
-                "Lime",
-                limeChannelInitializer,
-                properties.protocols().lime().port()
-        );
-    }
-
-    //TODO refactor
     private ServerChannel createServerChannel(ServerBootstrap serverBootstrap,
-                                              String protocolName,
-                                              ProtocolChannelInitializer childChannelInitializer,
-                                              int port) {
-        ChannelFuture portBindingFuture = serverBootstrap.childHandler(childChannelInitializer).bind(port);
+                                              ProtocolServerChannelConfig config) {
+        int port = config.port();
+        String protocolName = config.protocolName();
+        ChannelFuture portBindingFuture = serverBootstrap.childHandler(config.childChannelInitializer()).bind(port);
         if (!portBindingFuture.awaitUninterruptibly().isSuccess()) {
             throw new ServerChannelCreationException(
                     "Failed to bind %s server channel to port %d".formatted(protocolName, port),

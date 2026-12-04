@@ -4,6 +4,7 @@ import com.zuev.gpsgateway.channelinitializer.cherry.CherryProtocolChannelInitia
 import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
 import com.zuev.gpsgateway.config.GpsServerProperties;
+import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
 import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolProperties;
 import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolsProperties;
 import io.netty.channel.Channel;
@@ -50,9 +51,11 @@ public final class GpsServerTest {
                                 new ProtocolProperties(5, null)
                         )
                 ),
-                mockedMangoChannelInitializer,
-                mockedCherryChannelInitializer,
-                mockedLimeChannelInitializer
+                List.of(
+                        new ProtocolServerChannelConfig("Mango", 3, mockedMangoChannelInitializer),
+                        new ProtocolServerChannelConfig("Cherry", 4, mockedCherryChannelInitializer),
+                        new ProtocolServerChannelConfig("Lime", 5, mockedLimeChannelInitializer)
+                )
         );
     }
 
