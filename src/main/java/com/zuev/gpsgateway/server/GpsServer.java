@@ -34,7 +34,6 @@ public final class GpsServer implements SmartLifecycle {
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
 
-    //TODO refactor
     @Override
     public synchronized void start() {
         try {
