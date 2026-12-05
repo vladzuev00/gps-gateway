@@ -1,8 +1,8 @@
 package com.zuev.gpsgateway.channelinitializer.mango;
 
-import com.zuev.gpsgateway.config.GpsServerProperties;
-import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolProperties;
-import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolsProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
 import com.zuev.gpsgateway.decoder.mango.MangoProtocolDecoder;
 import com.zuev.gpsgateway.decoder.mango.pkg.MangoPackageDecoder;
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;

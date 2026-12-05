@@ -1,7 +1,7 @@
 package com.zuev.gpsgateway.channelinitializer.lime;
 
 import com.zuev.gpsgateway.channelinitializer.base.ProtocolChannelInitializer;
-import com.zuev.gpsgateway.config.GpsServerProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
 import com.zuev.gpsgateway.decoder.lime.LimeProtocolDecoder;
 import com.zuev.gpsgateway.decoder.lime.pkg.LimePackageDecoder;
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;

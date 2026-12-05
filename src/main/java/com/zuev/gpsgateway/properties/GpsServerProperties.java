@@ -1,4 +1,4 @@
-package com.zuev.gpsgateway.config;
+package com.zuev.gpsgateway.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

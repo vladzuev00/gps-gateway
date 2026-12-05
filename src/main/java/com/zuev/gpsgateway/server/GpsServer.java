@@ -1,6 +1,6 @@
 package com.zuev.gpsgateway.server;
 
-import com.zuev.gpsgateway.config.GpsServerProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
 import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
 import com.zuev.gpsgateway.exception.ServerChannelCreationException;
 import io.netty.bootstrap.ServerBootstrap;

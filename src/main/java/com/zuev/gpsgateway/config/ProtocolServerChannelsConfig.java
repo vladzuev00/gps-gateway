@@ -3,6 +3,7 @@ package com.zuev.gpsgateway.config;
 import com.zuev.gpsgateway.channelinitializer.cherry.CherryProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

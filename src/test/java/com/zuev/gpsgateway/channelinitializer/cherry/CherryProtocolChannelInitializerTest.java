@@ -1,8 +1,8 @@
 package com.zuev.gpsgateway.channelinitializer.cherry;
 
-import com.zuev.gpsgateway.config.GpsServerProperties;
-import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolProperties;
-import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolsProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
 import com.zuev.gpsgateway.decoder.cherry.CherryProtocolDecoder;
 import com.zuev.gpsgateway.decoder.cherry.pkg.CherryPackageDecoder;
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;

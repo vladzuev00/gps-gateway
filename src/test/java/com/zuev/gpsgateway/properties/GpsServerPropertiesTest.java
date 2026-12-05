@@ -1,7 +1,7 @@
-package com.zuev.gpsgateway.config;
+package com.zuev.gpsgateway.properties;
 
-import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolProperties;
-import com.zuev.gpsgateway.config.GpsServerProperties.ProtocolsProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
