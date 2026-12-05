@@ -18,7 +18,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -41,15 +40,12 @@ public final class GpsServer implements SmartLifecycle {
             if (isRunning()) {
                 return;
             }
-            serverChannels = new ArrayList<>();
             bossEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
             workerEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
             ServerBootstrap serverBootstrap = new ServerBootstrap()
                     .group(bossEventLoopGroup, workerEventLoopGroup)
                     .channel(NioServerSocketChannel.class);
-            for (ProtocolServerChannelConfig config : serverChannelConfigs) {
-                serverChannels.add(createServerChannel(serverBootstrap, config));
-            }
+            serverChannels = createServerChannels(serverBootstrap);
         } catch (Throwable exception) {
             try {
                 stop();
@@ -80,6 +76,12 @@ public final class GpsServer implements SmartLifecycle {
     @Override
     public synchronized boolean isRunning() {
         return serverChannels != null && !serverChannels.isEmpty();
+    }
+
+    private List<ServerChannel> createServerChannels(ServerBootstrap serverBootstrap) {
+        return serverChannelConfigs.stream()
+                .map(config -> createServerChannel(serverBootstrap, config))
+                .toList();
     }
 
     //TODO refactor
