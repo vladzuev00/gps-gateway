@@ -41,14 +41,9 @@ public final class GpsServer implements SmartLifecycle {
             if (isRunning()) {
                 return;
             }
-            bossEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
-            workerEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
-            ServerBootstrap serverBootstrap = new ServerBootstrap()
-                    .group(bossEventLoopGroup, workerEventLoopGroup)
-                    .channel(NioServerSocketChannel.class);
-            serverChannelConfigs.stream()
-                    .map(config -> createServerChannel(serverBootstrap, config))
-                    .forEach(serverChannels::add);
+            initializeBossEventLoopGroup();
+            initializeWorkerEventLoopGroup();
+            initializeServerChannels();
         } catch (Throwable exception) {
             try {
                 stop();
@@ -79,6 +74,23 @@ public final class GpsServer implements SmartLifecycle {
     @Override
     public synchronized boolean isRunning() {
         return !serverChannels.isEmpty();
+    }
+
+    private void initializeBossEventLoopGroup() {
+        bossEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
+    }
+
+    private void initializeWorkerEventLoopGroup() {
+        workerEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
+    }
+
+    private void initializeServerChannels() {
+        ServerBootstrap serverBootstrap = new ServerBootstrap()
+                .group(bossEventLoopGroup, workerEventLoopGroup)
+                .channel(NioServerSocketChannel.class);
+        serverChannelConfigs.stream()
+                .map(config -> createServerChannel(serverBootstrap, config))
+                .forEach(serverChannels::add);
     }
 
     //TODO refactor
