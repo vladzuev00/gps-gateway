@@ -46,10 +46,9 @@ public final class GpsServer implements SmartLifecycle {
             ServerBootstrap serverBootstrap = new ServerBootstrap()
                     .group(bossEventLoopGroup, workerEventLoopGroup)
                     .channel(NioServerSocketChannel.class);
-            
-            for (ProtocolServerChannelConfig config : serverChannelConfigs) {
-                serverChannels.add(createServerChannel(serverBootstrap, config));
-            }
+            serverChannelConfigs.stream()
+                    .map(config -> createServerChannel(serverBootstrap, config))
+                    .forEach(serverChannels::add);
         } catch (Throwable exception) {
             try {
                 stop();
