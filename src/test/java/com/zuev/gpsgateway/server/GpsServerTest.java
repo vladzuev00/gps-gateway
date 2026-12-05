@@ -64,6 +64,7 @@ public final class GpsServerTest {
     public void serverShouldBeStartedAndStopped()
             throws Exception {
         assertFalse(server.isRunning());
+        assertNull(getResources(server).serverChannels());
         server.start();
         try {
             assertTrue(server.isRunning());
@@ -87,7 +88,7 @@ public final class GpsServerTest {
 
             GpsServerResources resourcesAfterStop = getResources(server);
             assertFalse(server.isRunning());
-            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
+            assertNull(resourcesAfterStop.serverChannels());
             assertNull(resourcesAfterStop.bossEventLoopGroup());
             assertNull(resourcesAfterStop.workerEventLoopGroup());
             //noinspection resource
@@ -130,7 +131,7 @@ public final class GpsServerTest {
 
             GpsServerResources resourcesAfterStop = getResources(server);
             assertFalse(server.isRunning());
-            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
+            assertNull(resourcesAfterStop.serverChannels());
             assertNull(resourcesAfterStop.bossEventLoopGroup());
             assertNull(resourcesAfterStop.workerEventLoopGroup());
             //noinspection resource
@@ -204,10 +205,23 @@ public final class GpsServerTest {
 //    }
 
     //TODO refactor
+    @Test
+    public void serverShouldBeStoppedBeforeStarting() {
+        server.stop();
+
+        GpsServerResources resources = getResources(server);
+        assertFalse(server.isRunning());
+        assertNull(resources.serverChannels());
+        assertNull(resources.bossEventLoopGroup());
+        assertNull(resources.workerEventLoopGroup());
+    }
+
+    //TODO refactor
     @SuppressWarnings("unchecked")
     private GpsServerResources getResources(GpsServer server) {
+        List<ServerChannel> serverChannels = (List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels");
         return new GpsServerResources(
-                List.copyOf((List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels")),
+                serverChannels == null ? null : List.copyOf(serverChannels),
                 (EventLoopGroup) ReflectionTestUtils.getField(server, "bossEventLoopGroup"),
                 (EventLoopGroup) ReflectionTestUtils.getField(server, "workerEventLoopGroup")
         );

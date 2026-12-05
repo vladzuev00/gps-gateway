@@ -30,7 +30,7 @@ public final class GpsServer implements SmartLifecycle {
 
     private final GpsServerProperties properties;
     private final List<ProtocolServerChannelConfig> protocolServerChannelConfigs;
-    private final List<ServerChannel> serverChannels = new ArrayList<>();
+    private List<ServerChannel> serverChannels;
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
 
@@ -41,6 +41,7 @@ public final class GpsServer implements SmartLifecycle {
             if (isRunning()) {
                 return;
             }
+            serverChannels = new ArrayList<>();
             bossEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
             workerEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
             ServerBootstrap serverBootstrap = new ServerBootstrap()
@@ -68,7 +69,7 @@ public final class GpsServer implements SmartLifecycle {
             try {
                 shutdownEventLoopGroups();
             } finally {
-                serverChannels.clear();
+                serverChannels = null;
                 bossEventLoopGroup = null;
                 workerEventLoopGroup = null;
             }
@@ -78,7 +79,7 @@ public final class GpsServer implements SmartLifecycle {
     //TODO refactor
     @Override
     public synchronized boolean isRunning() {
-        return !serverChannels.isEmpty();
+        return serverChannels != null && !serverChannels.isEmpty();
     }
 
     //TODO refactor
@@ -99,6 +100,9 @@ public final class GpsServer implements SmartLifecycle {
 
     //TODO refactor
     private void closeServerChannels() {
+        if (serverChannels == null) {
+            return;
+        }
         serverChannels.stream()
                 .map(ServerChannel::close)
                 .toList()
