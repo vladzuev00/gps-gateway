@@ -29,7 +29,7 @@ public final class GpsServer implements SmartLifecycle {
     private static final Future<Void> SUCCEEDED_FUTURE = GlobalEventExecutor.INSTANCE.newSucceededFuture(null);
 
     private final GpsServerProperties properties;
-    private final List<ProtocolServerChannelConfig> protocolServerChannelConfigs;
+    private final List<ProtocolServerChannelConfig> serverChannelConfigs;
     private List<ServerChannel> serverChannels;
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
@@ -47,7 +47,7 @@ public final class GpsServer implements SmartLifecycle {
             ServerBootstrap serverBootstrap = new ServerBootstrap()
                     .group(bossEventLoopGroup, workerEventLoopGroup)
                     .channel(NioServerSocketChannel.class);
-            for (ProtocolServerChannelConfig config : protocolServerChannelConfigs) {
+            for (ProtocolServerChannelConfig config : serverChannelConfigs) {
                 serverChannels.add(createServerChannel(serverBootstrap, config));
             }
         } catch (Throwable exception) {
