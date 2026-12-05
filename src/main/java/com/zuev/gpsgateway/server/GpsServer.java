@@ -1,8 +1,8 @@
 package com.zuev.gpsgateway.server;
 
-import com.zuev.gpsgateway.properties.GpsServerProperties;
 import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
 import com.zuev.gpsgateway.exception.ServerChannelCreationException;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
@@ -21,7 +21,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-//TODO refactor
 @Slf4j
 @Component
 @RequiredArgsConstructor
