@@ -41,8 +41,7 @@ public final class GpsServer implements SmartLifecycle {
             if (isRunning()) {
                 return;
             }
-            initializeBossEventLoopGroup();
-            initializeWorkerEventLoopGroup();
+            initializeEventLoopGroups();
             initializeServerChannels();
         } catch (Throwable exception) {
             try {
@@ -76,11 +75,8 @@ public final class GpsServer implements SmartLifecycle {
         return !serverChannels.isEmpty();
     }
 
-    private void initializeBossEventLoopGroup() {
+    private void initializeEventLoopGroups() {
         bossEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
-    }
-
-    private void initializeWorkerEventLoopGroup() {
         workerEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
     }
 
