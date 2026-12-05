@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -29,7 +30,7 @@ public final class GpsServer implements SmartLifecycle {
 
     private final GpsServerProperties properties;
     private final List<ProtocolServerChannelConfig> serverChannelConfigs;
-    private List<ServerChannel> serverChannels;
+    private final List<ServerChannel> serverChannels = new ArrayList<>();
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
 
@@ -45,7 +46,10 @@ public final class GpsServer implements SmartLifecycle {
             ServerBootstrap serverBootstrap = new ServerBootstrap()
                     .group(bossEventLoopGroup, workerEventLoopGroup)
                     .channel(NioServerSocketChannel.class);
-            serverChannels = createServerChannels(serverBootstrap);
+            
+            for (ProtocolServerChannelConfig config : serverChannelConfigs) {
+                serverChannels.add(createServerChannel(serverBootstrap, config));
+            }
         } catch (Throwable exception) {
             try {
                 stop();
@@ -65,7 +69,7 @@ public final class GpsServer implements SmartLifecycle {
             try {
                 shutdownEventLoopGroups();
             } finally {
-                serverChannels = null;
+                serverChannels.clear();
                 bossEventLoopGroup = null;
                 workerEventLoopGroup = null;
             }
@@ -75,13 +79,7 @@ public final class GpsServer implements SmartLifecycle {
     //TODO refactor
     @Override
     public synchronized boolean isRunning() {
-        return serverChannels != null && !serverChannels.isEmpty();
-    }
-
-    private List<ServerChannel> createServerChannels(ServerBootstrap serverBootstrap) {
-        return serverChannelConfigs.stream()
-                .map(config -> createServerChannel(serverBootstrap, config))
-                .toList();
+        return !serverChannels.isEmpty();
     }
 
     //TODO refactor
@@ -102,9 +100,6 @@ public final class GpsServer implements SmartLifecycle {
 
     //TODO refactor
     private void closeServerChannels() {
-        if (serverChannels == null) {
-            return;
-        }
         serverChannels.stream()
                 .map(ServerChannel::close)
                 .toList()

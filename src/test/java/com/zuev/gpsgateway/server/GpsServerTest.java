@@ -5,6 +5,7 @@ import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitialize
 import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
 import com.zuev.gpsgateway.properties.GpsServerProperties;
 import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
+import com.zuev.gpsgateway.exception.ServerChannelCreationException;
 import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
 import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
 import io.netty.channel.Channel;
@@ -17,7 +18,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.net.BindException;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.List;
 
@@ -64,7 +67,7 @@ public final class GpsServerTest {
     public void serverShouldBeStartedAndStopped()
             throws Exception {
         assertFalse(server.isRunning());
-        assertNull(getResources(server).serverChannels());
+        assertTrue(getResources(server).serverChannels().isEmpty());
         server.start();
         try {
             assertTrue(server.isRunning());
@@ -88,7 +91,7 @@ public final class GpsServerTest {
 
             GpsServerResources resourcesAfterStop = getResources(server);
             assertFalse(server.isRunning());
-            assertNull(resourcesAfterStop.serverChannels());
+            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
             assertNull(resourcesAfterStop.bossEventLoopGroup());
             assertNull(resourcesAfterStop.workerEventLoopGroup());
             //noinspection resource
@@ -131,7 +134,7 @@ public final class GpsServerTest {
 
             GpsServerResources resourcesAfterStop = getResources(server);
             assertFalse(server.isRunning());
-            assertNull(resourcesAfterStop.serverChannels());
+            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
             assertNull(resourcesAfterStop.bossEventLoopGroup());
             assertNull(resourcesAfterStop.workerEventLoopGroup());
             //noinspection resource
@@ -211,9 +214,40 @@ public final class GpsServerTest {
 
         GpsServerResources resources = getResources(server);
         assertFalse(server.isRunning());
-        assertNull(resources.serverChannels());
+        assertTrue(resources.serverChannels().isEmpty());
         assertNull(resources.bossEventLoopGroup());
         assertNull(resources.workerEventLoopGroup());
+    }
+
+    @Test
+    public void serverShouldReleaseBoundPortsWhenAnotherPortIsOccupied() throws Exception {
+        try (ServerSocket availablePort = new ServerSocket(0);
+             ServerSocket occupiedPort = new ServerSocket(0)) {
+            int firstPort = availablePort.getLocalPort();
+            int secondPort = occupiedPort.getLocalPort();
+            availablePort.close();
+            server = new GpsServer(
+                    new GpsServerProperties(1, 2, null),
+                    List.of(
+                            new ProtocolServerChannelConfig("Mango", firstPort, mockedMangoChannelInitializer),
+                            new ProtocolServerChannelConfig("Cherry", secondPort, mockedCherryChannelInitializer)
+                    )
+            );
+
+            ServerChannelCreationException failure = assertThrows(ServerChannelCreationException.class, server::start);
+
+            assertInstanceOf(BindException.class, failure.getCause());
+            assertFalse(server.isRunning());
+            GpsServerResources resources = getResources(server);
+            assertTrue(resources.serverChannels().isEmpty());
+            assertNull(resources.bossEventLoopGroup());
+            assertNull(resources.workerEventLoopGroup());
+            try (ServerSocket rebound = new ServerSocket(firstPort)) {
+                assertTrue(rebound.isBound());
+            }
+        } finally {
+            server.stop();
+        }
     }
 
     //TODO refactor
@@ -221,7 +255,7 @@ public final class GpsServerTest {
     private GpsServerResources getResources(GpsServer server) {
         List<ServerChannel> serverChannels = (List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels");
         return new GpsServerResources(
-                serverChannels == null ? null : List.copyOf(serverChannels),
+                List.copyOf(serverChannels),
                 (EventLoopGroup) ReflectionTestUtils.getField(server, "bossEventLoopGroup"),
                 (EventLoopGroup) ReflectionTestUtils.getField(server, "workerEventLoopGroup")
         );
