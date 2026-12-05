@@ -16,37 +16,43 @@ public final class ProtocolServerChannelsConfigTest {
 
     @Autowired
     @Qualifier("mangoServerChannelConfig")
-    private ProtocolServerChannelConfig mangoConfig;
+    private ProtocolServerChannelConfig mangoServerChannelConfig;
 
     @Autowired
     @Qualifier("cherryServerChannelConfig")
-    private ProtocolServerChannelConfig cherryConfig;
+    private ProtocolServerChannelConfig cherryServerChannelConfig;
 
     @Autowired
     @Qualifier("limeServerChannelConfig")
-    private ProtocolServerChannelConfig limeConfig;
+    private ProtocolServerChannelConfig limeServerChannelConfig;
 
     @Autowired
-    private MangoProtocolChannelInitializer mangoInitializer;
+    private MangoProtocolChannelInitializer mockedMangoProtocolChannelInitializer;
 
     @Autowired
-    private CherryProtocolChannelInitializer cherryInitializer;
+    private CherryProtocolChannelInitializer mockedCherryProtocolChannelInitializer;
 
     @Autowired
-    private LimeProtocolChannelInitializer limeInitializer;
+    private LimeProtocolChannelInitializer mockedLimeProtocolChannelInitializer;
 
     @Test
-    public void protocolServerChannelConfigsShouldBeCreated() {
-        assertEquals("Mango", mangoConfig.protocolName());
-        assertEquals(1, mangoConfig.port());
-        assertSame(mangoInitializer, mangoConfig.childChannelInitializer());
+    public void mangoServerChannelConfigShouldBeCreated() {
+        assertEquals("Mango", mangoServerChannelConfig.protocolName());
+        assertEquals(1, mangoServerChannelConfig.port());
+        assertSame(mockedMangoProtocolChannelInitializer, mangoServerChannelConfig.childChannelInitializer());
+    }
 
-        assertEquals("Cherry", cherryConfig.protocolName());
-        assertEquals(2, cherryConfig.port());
-        assertSame(cherryInitializer, cherryConfig.childChannelInitializer());
+    @Test
+    public void cherryServerChannelConfigShouldBeCreated() {
+        assertEquals("Cherry", cherryServerChannelConfig.protocolName());
+        assertEquals(2, cherryServerChannelConfig.port());
+        assertSame(mockedCherryProtocolChannelInitializer, cherryServerChannelConfig.childChannelInitializer());
+    }
 
-        assertEquals("Lime", limeConfig.protocolName());
-        assertEquals(3, limeConfig.port());
-        assertSame(limeInitializer, limeConfig.childChannelInitializer());
+    @Test
+    public void limeServerChannelConfigShouldBeCreated() {
+        assertEquals("Lime", limeServerChannelConfig.protocolName());
+        assertEquals(3, limeServerChannelConfig.port());
+        assertSame(mockedLimeProtocolChannelInitializer, limeServerChannelConfig.childChannelInitializer());
     }
 }
