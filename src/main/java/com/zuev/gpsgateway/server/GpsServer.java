@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+//TODO refactor
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -34,14 +35,17 @@ public final class GpsServer implements SmartLifecycle {
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
 
+    //TODO refactor
     @Override
     public synchronized void start() {
         try {
             if (isRunning()) {
                 return;
             }
-            initializeEventLoopGroups();
-            initializeServerChannels();
+            bossEventLoopGroup = createBossEventLoopGroup();
+            workerEventLoopGroup = createWorkerEventLoopGroup();
+            ServerBootstrap serverBootstrap = createServerBootstrap();
+            serverChannelConfigs.forEach(c -> serverChannels.add(createServerChannel(serverBootstrap, c)));
         } catch (Throwable exception) {
             try {
                 stop();
@@ -73,23 +77,33 @@ public final class GpsServer implements SmartLifecycle {
         return !serverChannels.isEmpty();
     }
 
-    private void initializeEventLoopGroups() {
-        bossEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
-        workerEventLoopGroup = new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
+    private EventLoopGroup createBossEventLoopGroup() {
+        return new MultiThreadIoEventLoopGroup(properties.bossEventLoopCount(), NioIoHandler.newFactory());
     }
 
-    private void initializeServerChannels() {
-        ServerBootstrap serverBootstrap = new ServerBootstrap()
+    private EventLoopGroup createWorkerEventLoopGroup() {
+        return new MultiThreadIoEventLoopGroup(properties.workerEventLoopCount(), NioIoHandler.newFactory());
+    }
+
+    private ServerBootstrap createServerBootstrap() {
+        return new ServerBootstrap()
                 .group(bossEventLoopGroup, workerEventLoopGroup)
                 .channel(NioServerSocketChannel.class);
-        serverChannelConfigs.stream()
+    }
+
+    private List<ServerChannel> createServerChannels() {
+        return
+
+                ServerBootstrap serverBootstrap = new ServerBootstrap()
+                .group(bossEventLoopGroup, workerEventLoopGroup)
+                .channel(NioServerSocketChannel.class);
+        return serverChannelConfigs.stream()
                 .map(config -> createServerChannel(serverBootstrap, config))
-                .forEach(serverChannels::add);
+                .toList();
     }
 
     //TODO refactor
-    private ServerChannel createServerChannel(ServerBootstrap serverBootstrap,
-                                              ProtocolServerChannelConfig config) {
+    private ServerChannel createServerChannel(ServerBootstrap serverBootstrap, ProtocolServerChannelConfig config) {
         int port = config.port();
         String protocolName = config.protocolName();
         ChannelFuture portBindingFuture = serverBootstrap.childHandler(config.childChannelInitializer()).bind(port);
