@@ -52,7 +52,6 @@ public final class GpsServer implements SmartLifecycle {
         }
     }
 
-    //TODO refactor
     @Override
     public synchronized void stop() {
         try {
