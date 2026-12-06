@@ -40,6 +40,9 @@ public final class GpsServer implements SmartLifecycle {
             if (isRunning()) {
                 return;
             }
+            if (serverChannelConfigs.isEmpty()) {
+                throw new IllegalStateException("No protocol server channels configured");
+            }
             bossEventLoopGroup = createBossEventLoopGroup();
             workerEventLoopGroup = createWorkerEventLoopGroup();
             ServerBootstrap serverBootstrap = createServerBootstrap();
@@ -86,17 +89,6 @@ public final class GpsServer implements SmartLifecycle {
         return new ServerBootstrap()
                 .group(bossEventLoopGroup, workerEventLoopGroup)
                 .channel(NioServerSocketChannel.class);
-    }
-
-    private List<ServerChannel> createServerChannels() {
-        return
-
-                ServerBootstrap serverBootstrap = new ServerBootstrap()
-                .group(bossEventLoopGroup, workerEventLoopGroup)
-                .channel(NioServerSocketChannel.class);
-        return serverChannelConfigs.stream()
-                .map(config -> createServerChannel(serverBootstrap, config))
-                .toList();
     }
 
     //TODO refactor

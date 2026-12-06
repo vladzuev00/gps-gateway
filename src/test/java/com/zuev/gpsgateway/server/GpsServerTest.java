@@ -220,6 +220,20 @@ public final class GpsServerTest {
     }
 
     @Test
+    public void serverShouldRejectEmptyChannelConfigList() {
+        server = new GpsServer(new GpsServerProperties(1, 2, null), List.of());
+
+        IllegalStateException failure = assertThrows(IllegalStateException.class, server::start);
+
+        assertEquals("No protocol server channels configured", failure.getMessage());
+        assertFalse(server.isRunning());
+        GpsServerResources resources = getResources(server);
+        assertTrue(resources.serverChannels().isEmpty());
+        assertNull(resources.bossEventLoopGroup());
+        assertNull(resources.workerEventLoopGroup());
+    }
+
+    @Test
     public void serverShouldReleaseBoundPortsWhenAnotherPortIsOccupied() throws Exception {
         try (ServerSocket availablePort = new ServerSocket(0);
              ServerSocket occupiedPort = new ServerSocket(0)) {
