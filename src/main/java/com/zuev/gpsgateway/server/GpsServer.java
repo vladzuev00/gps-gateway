@@ -114,12 +114,12 @@ public final class GpsServer implements SmartLifecycle {
 
     //TODO refactor
     private void shutdownEventLoopGroups() {
-        var bossShutdown = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
-        var workerShutdown = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
+        var bossFuture = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
+        var workerFuture = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
         try {
-            bossShutdown.syncUninterruptibly();
+            bossFuture.syncUninterruptibly();
         } finally {
-            workerShutdown.syncUninterruptibly();
+            workerFuture.syncUninterruptibly();
         }
     }
 }
