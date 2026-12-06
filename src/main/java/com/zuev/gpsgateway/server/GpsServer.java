@@ -69,10 +69,9 @@ public final class GpsServer implements SmartLifecycle {
         }
     }
 
-    //TODO refactor
     @Override
     public synchronized boolean isRunning() {
-        return !serverChannels.isEmpty();
+        return !serverChannels.isEmpty() && bossEventLoopGroup != null && workerEventLoopGroup != null;
     }
 
     private EventLoopGroup createBossEventLoopGroup() {
