@@ -112,7 +112,6 @@ public final class GpsServer implements SmartLifecycle {
                 .forEach(ChannelFuture::syncUninterruptibly);
     }
 
-    //TODO refactor
     private void shutdownEventLoopGroups() {
         var bossFuture = bossEventLoopGroup != null ? bossEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
         var workerFuture = workerEventLoopGroup != null ? workerEventLoopGroup.shutdownGracefully() : SUCCEEDED_FUTURE;
