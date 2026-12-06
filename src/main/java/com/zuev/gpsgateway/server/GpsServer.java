@@ -91,7 +91,6 @@ public final class GpsServer implements SmartLifecycle {
                 .channel(NioServerSocketChannel.class);
     }
 
-    //TODO refactor
     private ServerChannel createServerChannel(ServerBootstrap serverBootstrap, ProtocolServerChannelConfig config) {
         int port = config.port();
         String protocolName = config.protocolName();
