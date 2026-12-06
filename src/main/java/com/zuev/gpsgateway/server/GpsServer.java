@@ -21,7 +21,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-//TODO refactor
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -35,7 +34,6 @@ public final class GpsServer implements SmartLifecycle {
     private EventLoopGroup bossEventLoopGroup;
     private EventLoopGroup workerEventLoopGroup;
 
-    //TODO refactor
     @Override
     public synchronized void start() {
         try {
