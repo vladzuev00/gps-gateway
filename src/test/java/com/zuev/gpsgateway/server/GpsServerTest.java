@@ -102,21 +102,20 @@ public final class GpsServerTest {
         }
     }
 
-    //TODO refactor
     @Test
     public void runningServerShouldNotBeStartedAgain() {
         server.start();
         try {
-            GpsServerResources resourcesAfterFirstStart = snapshotResources(server);
+            GpsServerResources resourcesSnapshotAfterFirstStart = snapshotResources(server);
 
             server.start();
 
-            GpsServerResources resourcesAfterSecondStart = snapshotResources(server);
             assertTrue(server.isRunning());
-            assertSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
-            assertSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
-            assertEquals(resourcesAfterFirstStart.serverChannels(), resourcesAfterSecondStart.serverChannels());
-            assertTrue(isAllActive(resourcesAfterSecondStart.serverChannels()));
+            GpsServerResources resourcesSnapshotAfterSecondStart = snapshotResources(server);
+            assertEquals(resourcesSnapshotAfterFirstStart.serverChannels(), resourcesSnapshotAfterSecondStart.serverChannels());
+            assertTrue(isAllActive(resourcesSnapshotAfterSecondStart.serverChannels()));
+            assertSame(resourcesSnapshotAfterFirstStart.bossEventLoopGroup(), resourcesSnapshotAfterSecondStart.bossEventLoopGroup());
+            assertSame(resourcesSnapshotAfterFirstStart.workerEventLoopGroup(), resourcesSnapshotAfterSecondStart.workerEventLoopGroup());
         } finally {
             server.stop();
         }
