@@ -214,15 +214,12 @@ public final class GpsServerTest {
         assertNull(resourcesAfterStart.workerEventLoopGroup());
     }
 
-    //TODO refactor
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "DataFlowIssue"})
     private GpsServerResources snapshotResources(GpsServer server) {
-        List<ServerChannel> serverChannels = (List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels");
-        return new GpsServerResources(
-                List.copyOf(serverChannels),
-                (EventLoopGroup) ReflectionTestUtils.getField(server, "bossEventLoopGroup"),
-                (EventLoopGroup) ReflectionTestUtils.getField(server, "workerEventLoopGroup")
-        );
+        var serverChannels = (List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels");
+        var bossEventLoopGroup = (EventLoopGroup) ReflectionTestUtils.getField(server, "bossEventLoopGroup");
+        var workerEventLoopGroup = (EventLoopGroup) ReflectionTestUtils.getField(server, "workerEventLoopGroup");
+        return new GpsServerResources(List.copyOf(serverChannels), bossEventLoopGroup, workerEventLoopGroup);
     }
 
     //TODO refactor
