@@ -125,20 +125,20 @@ public final class GpsServerTest {
     public void serverShouldBeRestartedAfterStopping() {
         server.start();
         try {
-            GpsServerResources resourcesSnapshotAfterFirstStart = snapshotResources(server);
+            GpsServerResources resourcesAfterFirstStart = snapshotResources(server);
             server.stop();
             server.start();
 
             assertTrue(server.isRunning());
-            GpsServerResources resourcesSnapshotAfterSecondStart = snapshotResources(server);
-            assertEquals(3, resourcesSnapshotAfterSecondStart.serverChannels().size());
-            assertEquals(List.of(3, 4, 5), getPorts(resourcesSnapshotAfterSecondStart.serverChannels()));
-            assertTrue(isAllActive(resourcesSnapshotAfterSecondStart.serverChannels()));
-            for (ServerChannel channel : resourcesSnapshotAfterSecondStart.serverChannels()) {
-                assertFalse(resourcesSnapshotAfterFirstStart.serverChannels().contains(channel));
+            GpsServerResources resourcesAfterSecondStart = snapshotResources(server);
+            assertEquals(3, resourcesAfterSecondStart.serverChannels().size());
+            assertEquals(List.of(3, 4, 5), getPorts(resourcesAfterSecondStart.serverChannels()));
+            assertTrue(isAllActive(resourcesAfterSecondStart.serverChannels()));
+            for (ServerChannel channel : resourcesAfterSecondStart.serverChannels()) {
+                assertFalse(resourcesAfterFirstStart.serverChannels().contains(channel));
             }
-            assertNotSame(resourcesSnapshotAfterFirstStart.bossEventLoopGroup(), resourcesSnapshotAfterSecondStart.bossEventLoopGroup());
-            assertNotSame(resourcesSnapshotAfterFirstStart.workerEventLoopGroup(), resourcesSnapshotAfterSecondStart.workerEventLoopGroup());
+            assertNotSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
+            assertNotSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
         } finally {
             server.stop();
         }
