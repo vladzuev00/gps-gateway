@@ -62,7 +62,6 @@ public final class GpsServerTest {
         );
     }
 
-    //TODO refactor
     @Test
     public void serverShouldBeStartedAndStopped()
             throws Exception {
