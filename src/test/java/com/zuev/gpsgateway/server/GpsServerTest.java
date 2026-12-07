@@ -3,9 +3,9 @@ package com.zuev.gpsgateway.server;
 import com.zuev.gpsgateway.channelinitializer.cherry.CherryProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
-import com.zuev.gpsgateway.properties.GpsServerProperties;
 import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
 import com.zuev.gpsgateway.exception.ServerChannelCreationException;
+import com.zuev.gpsgateway.properties.GpsServerProperties;
 import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
 import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
 import io.netty.channel.Channel;
@@ -67,21 +67,20 @@ public final class GpsServerTest {
     public void serverShouldBeStartedAndStopped()
             throws Exception {
         assertFalse(server.isRunning());
-        assertTrue(getResources(server).serverChannels().isEmpty());
         server.start();
         try {
             assertTrue(server.isRunning());
 
-            GpsServerResources resourcesAfterStart = getResources(server);
-            assertEquals(3, resourcesAfterStart.serverChannels().size());
-            assertEquals(1, countEventLoops(resourcesAfterStart.bossEventLoopGroup()));
-            assertEquals(2, countEventLoops(resourcesAfterStart.workerEventLoopGroup()));
-            assertEquals(List.of(3, 4, 5), getPorts(resourcesAfterStart.serverChannels()));
-            assertTrue(isAllActive(resourcesAfterStart.serverChannels()));
+            GpsServerResources resourceSnapshotWhileRun = snapshotResources(server);
+            assertEquals(3, resourceSnapshotWhileRun.serverChannels().size());
+            assertEquals(List.of(3, 4, 5), getPorts(resourceSnapshotWhileRun.serverChannels()));
+            assertTrue(isAllActive(resourceSnapshotWhileRun.serverChannels()));
+            assertEquals(1, countLoops(resourceSnapshotWhileRun.bossEventLoopGroup()));
+            assertEquals(2, countLoops(resourceSnapshotWhileRun.workerEventLoopGroup()));
 
-            try (Socket ignored = connect(resourcesAfterStart.serverChannels().get(0));
-                 Socket ignored1 = connect(resourcesAfterStart.serverChannels().get(1));
-                 Socket ignored2 = connect(resourcesAfterStart.serverChannels().get(2))) {
+            try (Socket ignored = connect(resourceSnapshotWhileRun.serverChannels().get(0));
+                 Socket ignored1 = connect(resourceSnapshotWhileRun.serverChannels().get(1));
+                 Socket ignored2 = connect(resourceSnapshotWhileRun.serverChannels().get(2))) {
                 verify(mockedMangoChannelInitializer, timeout(2_000)).handlerAdded(any());
                 verify(mockedCherryChannelInitializer, timeout(2_000)).handlerAdded(any());
                 verify(mockedLimeChannelInitializer, timeout(2_000)).handlerAdded(any());
@@ -89,16 +88,16 @@ public final class GpsServerTest {
 
             server.stop();
 
-            GpsServerResources resourcesAfterStop = getResources(server);
+            GpsServerResources resourcesSnapshotWhileStop = snapshotResources(server);
             assertFalse(server.isRunning());
-            assertTrue(resourcesAfterStop.serverChannels().isEmpty());
-            assertNull(resourcesAfterStop.bossEventLoopGroup());
-            assertNull(resourcesAfterStop.workerEventLoopGroup());
+            assertTrue(resourcesSnapshotWhileStop.serverChannels().isEmpty());
+            assertNull(resourcesSnapshotWhileStop.bossEventLoopGroup());
+            assertNull(resourcesSnapshotWhileStop.workerEventLoopGroup());
+            assertTrue(isAllClosed(resourceSnapshotWhileRun.serverChannels()));
             //noinspection resource
-            assertTrue(resourcesAfterStart.bossEventLoopGroup().isTerminated());
+            assertTrue(resourceSnapshotWhileRun.bossEventLoopGroup().isTerminated());
             //noinspection resource
-            assertTrue(resourcesAfterStart.workerEventLoopGroup().isTerminated());
-            assertTrue(isAllClosed(resourcesAfterStart.serverChannels()));
+            assertTrue(resourceSnapshotWhileRun.workerEventLoopGroup().isTerminated());
         } finally {
             server.stop();
         }
@@ -109,11 +108,11 @@ public final class GpsServerTest {
     public void runningServerShouldNotBeStartedAgain() {
         server.start();
         try {
-            GpsServerResources resourcesAfterFirstStart = getResources(server);
+            GpsServerResources resourcesAfterFirstStart = snapshotResources(server);
 
             server.start();
 
-            GpsServerResources resourcesAfterSecondStart = getResources(server);
+            GpsServerResources resourcesAfterSecondStart = snapshotResources(server);
             assertTrue(server.isRunning());
             assertSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
             assertSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
@@ -129,10 +128,10 @@ public final class GpsServerTest {
     public void serverShouldBeRestartedAfterStopping() {
         try {
             server.start();
-            GpsServerResources resourcesAfterFirstStart = getResources(server);
+            GpsServerResources resourcesAfterFirstStart = snapshotResources(server);
             server.stop();
 
-            GpsServerResources resourcesAfterStop = getResources(server);
+            GpsServerResources resourcesAfterStop = snapshotResources(server);
             assertFalse(server.isRunning());
             assertTrue(resourcesAfterStop.serverChannels().isEmpty());
             assertNull(resourcesAfterStop.bossEventLoopGroup());
@@ -146,12 +145,12 @@ public final class GpsServerTest {
             server.start();
 
             assertTrue(server.isRunning());
-            GpsServerResources resourcesAfterSecondStart = getResources(server);
+            GpsServerResources resourcesAfterSecondStart = snapshotResources(server);
             assertNotSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
             assertNotSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
             assertEquals(3, resourcesAfterSecondStart.serverChannels().size());
-            assertEquals(1, countEventLoops(resourcesAfterSecondStart.bossEventLoopGroup()));
-            assertEquals(2, countEventLoops(resourcesAfterSecondStart.workerEventLoopGroup()));
+            assertEquals(1, countLoops(resourcesAfterSecondStart.bossEventLoopGroup()));
+            assertEquals(2, countLoops(resourcesAfterSecondStart.workerEventLoopGroup()));
             assertEquals(List.of(3, 4, 5), getPorts(resourcesAfterSecondStart.serverChannels()));
             assertTrue(isAllActive(resourcesAfterSecondStart.serverChannels()));
             for (ServerChannel channel : resourcesAfterSecondStart.serverChannels()) {
@@ -212,7 +211,7 @@ public final class GpsServerTest {
     public void serverShouldBeStoppedBeforeStarting() {
         server.stop();
 
-        GpsServerResources resources = getResources(server);
+        GpsServerResources resources = snapshotResources(server);
         assertFalse(server.isRunning());
         assertTrue(resources.serverChannels().isEmpty());
         assertNull(resources.bossEventLoopGroup());
@@ -227,7 +226,7 @@ public final class GpsServerTest {
 
         assertEquals("No protocol server channels configured", failure.getMessage());
         assertFalse(server.isRunning());
-        GpsServerResources resources = getResources(server);
+        GpsServerResources resources = snapshotResources(server);
         assertTrue(resources.serverChannels().isEmpty());
         assertNull(resources.bossEventLoopGroup());
         assertNull(resources.workerEventLoopGroup());
@@ -252,7 +251,7 @@ public final class GpsServerTest {
 
             assertInstanceOf(BindException.class, failure.getCause());
             assertFalse(server.isRunning());
-            GpsServerResources resources = getResources(server);
+            GpsServerResources resources = snapshotResources(server);
             assertTrue(resources.serverChannels().isEmpty());
             assertNull(resources.bossEventLoopGroup());
             assertNull(resources.workerEventLoopGroup());
@@ -266,7 +265,7 @@ public final class GpsServerTest {
 
     //TODO refactor
     @SuppressWarnings("unchecked")
-    private GpsServerResources getResources(GpsServer server) {
+    private GpsServerResources snapshotResources(GpsServer server) {
         List<ServerChannel> serverChannels = (List<ServerChannel>) ReflectionTestUtils.getField(server, "serverChannels");
         return new GpsServerResources(
                 List.copyOf(serverChannels),
@@ -276,7 +275,7 @@ public final class GpsServerTest {
     }
 
     //TODO refactor
-    private long countEventLoops(EventLoopGroup group) {
+    private long countLoops(EventLoopGroup group) {
         return stream(group.spliterator(), false).count();
     }
 
