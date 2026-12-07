@@ -24,6 +24,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.List;
 
+import static java.util.Collections.disjoint;
 import static java.util.stream.StreamSupport.stream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -126,6 +127,7 @@ public final class GpsServerTest {
         server.start();
         try {
             GpsServerResources resourcesAfterFirstStart = snapshotResources(server);
+
             server.stop();
             server.start();
 
@@ -134,9 +136,7 @@ public final class GpsServerTest {
             assertEquals(3, resourcesAfterSecondStart.serverChannels().size());
             assertEquals(List.of(3, 4, 5), getPorts(resourcesAfterSecondStart.serverChannels()));
             assertTrue(isAllActive(resourcesAfterSecondStart.serverChannels()));
-            for (ServerChannel channel : resourcesAfterSecondStart.serverChannels()) {
-                assertFalse(resourcesAfterFirstStart.serverChannels().contains(channel));
-            }
+            assertTrue(disjoint(resourcesAfterFirstStart.serverChannels(), resourcesAfterSecondStart.serverChannels()));
             assertNotSame(resourcesAfterFirstStart.bossEventLoopGroup(), resourcesAfterSecondStart.bossEventLoopGroup());
             assertNotSame(resourcesAfterFirstStart.workerEventLoopGroup(), resourcesAfterSecondStart.workerEventLoopGroup());
         } finally {
@@ -144,17 +144,17 @@ public final class GpsServerTest {
         }
     }
 
-//    //TODO refactor
-//    @Test
-//    public void serverShouldBeStoppedBeforeStarting() {
-//        assertDoesNotThrow(() -> server.stop());
-//
-//        assertFalse(server.isRunning());
-//        assertTrue(getServerChannels().isEmpty());
-//        assertNull(getField(server, "bossEventLoopGroup"));
-//        assertNull(getField(server, "workerEventLoopGroup"));
-//    }
-//
+    @Test
+    public void serverShouldBeStoppedBeforeStarting() {
+        server.stop();
+
+        assertFalse(server.isRunning());
+        GpsServerResources resourcesAfterStop = snapshotResources(server);
+        assertTrue(resourcesAfterStop.serverChannels().isEmpty());
+        assertNull(resourcesAfterStop.bossEventLoopGroup());
+        assertNull(resourcesAfterStop.workerEventLoopGroup());
+    }
+
 //    //TODO refactor
 //    @ParameterizedTest
 //    @ValueSource(ints = {0, 1, 2})
@@ -188,18 +188,6 @@ public final class GpsServerTest {
 //            }
 //        }
 //    }
-
-    //TODO refactor
-    @Test
-    public void serverShouldBeStoppedBeforeStarting() {
-        server.stop();
-
-        GpsServerResources resources = snapshotResources(server);
-        assertFalse(server.isRunning());
-        assertTrue(resources.serverChannels().isEmpty());
-        assertNull(resources.bossEventLoopGroup());
-        assertNull(resources.workerEventLoopGroup());
-    }
 
     @Test
     public void serverShouldRejectEmptyChannelConfigList() {
