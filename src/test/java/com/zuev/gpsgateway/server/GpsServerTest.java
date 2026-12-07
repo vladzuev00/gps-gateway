@@ -23,6 +23,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static java.util.Collections.disjoint;
 import static java.util.stream.StreamSupport.stream;
@@ -155,40 +156,45 @@ public final class GpsServerTest {
         assertNull(resourcesAfterStop.workerEventLoopGroup());
     }
 
-//    //TODO refactor
-//    @ParameterizedTest
-//    @ValueSource(ints = {0, 1, 2})
-//    public void serverShouldReleaseResourcesWhenPortIsOccupied(int givenProtocolIndex) throws Exception {
-//        try (ServerSocket givenOccupiedSocket = new ServerSocket(0)) {
-//            int[] givenPorts = {0, 0, 0};
-//            givenPorts[givenProtocolIndex] = givenOccupiedSocket.getLocalPort();
-//            server = spy(createServer(givenPorts[0], givenPorts[1], givenPorts[2]));
-//            List<ServerResources> resourcesBeforeStop = new ArrayList<>();
-//            doAnswer(invocation -> {
-//                resourcesBeforeStop.add(getResources());
-//                return invocation.callRealMethod();
-//            }).when(server).stop();
-//
-//            try {
-//                IllegalStateException actual = assertThrows(IllegalStateException.class, server::start);
-//
-//                String protocolName = List.of("Mango", "Cherry", "Lime").get(givenProtocolIndex);
-//                assertEquals(
-//                        "Failed to bind %s server channel to port %d"
-//                                .formatted(protocolName, givenOccupiedSocket.getLocalPort()),
-//                        actual.getMessage()
-//                );
-//                assertInstanceOf(BindException.class, actual.getCause());
-//                assertEquals(1, resourcesBeforeStop.size());
-//                ServerResources resources = resourcesBeforeStop.getFirst();
-//                assertEquals(givenProtocolIndex, resources.serverChannels().size());
-//                assertStopped(resources);
-//            } finally {
-//                server.stop();
-//            }
-//        }
-//    }
+    @Test
+    public void serverResourcesShouldBeReleasedWhenPortIsOccupiedWhileStarting()
+            throws Exception {
+        try (ServerSocket ignored = new ServerSocket(5)) {
+            GpsServer spiedServer = spy(server);
+            AtomicReference<GpsServerResources> resourcesBeforeStopReference = new AtomicReference<>();
+            doAnswer(
+                    invocation -> {
+                        resourcesBeforeStopReference.set(snapshotResources(spiedServer));
+                        return invocation.callRealMethod();
+                    }
+            ).when(spiedServer).stop();
 
+            try {
+                var actual = assertThrows(ServerChannelCreationException.class, spiedServer::start);
+                assertEquals("Failed to bind Lime server channel to port 5", actual.getMessage());
+                assertInstanceOf(BindException.class, actual.getCause());
+                verify(spiedServer).stop();
+
+                GpsServerResources resourcesBeforeStop = resourcesBeforeStopReference.get();
+                assertEquals(2, resourcesBeforeStop.serverChannels().size());
+                assertTrue(isAllClosed(resourcesBeforeStop.serverChannels()));
+                //noinspection resource
+                assertTrue(resourcesBeforeStop.bossEventLoopGroup().isTerminated());
+                //noinspection resource
+                assertTrue(resourcesBeforeStop.workerEventLoopGroup().isTerminated());
+
+                assertFalse(spiedServer.isRunning());
+                GpsServerResources resourcesAfterStop = snapshotResources(spiedServer);
+                assertTrue(resourcesAfterStop.serverChannels().isEmpty());
+                assertNull(resourcesAfterStop.bossEventLoopGroup());
+                assertNull(resourcesAfterStop.workerEventLoopGroup());
+            } finally {
+                spiedServer.stop();
+            }
+        }
+    }
+
+    //TODO refactor
     @Test
     public void serverShouldRejectEmptyChannelConfigList() {
         server = new GpsServer(new GpsServerProperties(1, 2, null), List.of());
@@ -203,6 +209,7 @@ public final class GpsServerTest {
         assertNull(resources.workerEventLoopGroup());
     }
 
+    //TODO refactor
     @Test
     public void serverShouldReleaseBoundPortsWhenAnotherPortIsOccupied() throws Exception {
         try (ServerSocket availablePort = new ServerSocket(0);
