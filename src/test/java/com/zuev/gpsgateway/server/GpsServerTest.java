@@ -82,9 +82,9 @@ public final class GpsServerTest {
             try (Socket ignored = connect(resourcesAfterStart.serverChannels().get(0));
                  Socket ignored1 = connect(resourcesAfterStart.serverChannels().get(1));
                  Socket ignored2 = connect(resourcesAfterStart.serverChannels().get(2))) {
-                verify(mockedMangoChannelInitializer, timeout(2_000)).handlerAdded(any());
-                verify(mockedCherryChannelInitializer, timeout(2_000)).handlerAdded(any());
-                verify(mockedLimeChannelInitializer, timeout(2_000)).handlerAdded(any());
+                verify(mockedMangoChannelInitializer, timeout(2000)).handlerAdded(any());
+                verify(mockedCherryChannelInitializer, timeout(2000)).handlerAdded(any());
+                verify(mockedLimeChannelInitializer, timeout(2000)).handlerAdded(any());
             }
 
             server.stop();
@@ -222,12 +222,10 @@ public final class GpsServerTest {
         return new GpsServerResources(List.copyOf(serverChannels), bossEventLoopGroup, workerEventLoopGroup);
     }
 
-    //TODO refactor
     private long countLoops(EventLoopGroup group) {
         return stream(group.spliterator(), false).count();
     }
 
-    //TODO refactor
     private List<Integer> getPorts(List<ServerChannel> serverChannels) {
         return serverChannels.stream()
                 .map(channel -> (InetSocketAddress) channel.localAddress())
@@ -235,17 +233,21 @@ public final class GpsServerTest {
                 .toList();
     }
 
-    //TODO refactor
     private boolean isAllActive(List<ServerChannel> serverChannels) {
         return serverChannels.stream().allMatch(Channel::isActive);
     }
 
-    //TODO refactor
     private Socket connect(ServerChannel serverChannel)
             throws Exception {
         Socket socket = new Socket();
         try {
-            socket.connect(new InetSocketAddress("127.0.0.1", ((InetSocketAddress) serverChannel.localAddress()).getPort()), 2_000);
+            socket.connect(
+                    new InetSocketAddress(
+                            "127.0.0.1",
+                            ((InetSocketAddress) serverChannel.localAddress()).getPort()
+                    ),
+                    2000
+            );
             return socket;
         } catch (Exception exception) {
             socket.close();
@@ -253,12 +255,10 @@ public final class GpsServerTest {
         }
     }
 
-    //TODO refactor
     private boolean isAllClosed(List<ServerChannel> serverChannels) {
         return serverChannels.stream().noneMatch(Channel::isOpen);
     }
 
-    //TODO refactor
     private record GpsServerResources(List<ServerChannel> serverChannels,
                                       EventLoopGroup bossEventLoopGroup,
                                       EventLoopGroup workerEventLoopGroup) {
