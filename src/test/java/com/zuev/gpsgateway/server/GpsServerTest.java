@@ -194,19 +194,18 @@ public final class GpsServerTest {
         }
     }
 
-    //TODO refactor
     @Test
-    public void serverShouldRejectEmptyChannelConfigList() {
-        server = new GpsServer(new GpsServerProperties(1, 2, null), List.of());
+    public void serverShouldNotBeStartedBecauseOfEmptyServerChannelConfigs() {
+        GpsServer givenServer = new GpsServer(new GpsServerProperties(1, 2, null), List.of());
 
-        IllegalStateException failure = assertThrows(IllegalStateException.class, server::start);
+        IllegalStateException actual = assertThrows(IllegalStateException.class, givenServer::start);
+        assertEquals("No protocol server channels configured", actual.getMessage());
+        assertFalse(givenServer.isRunning());
 
-        assertEquals("No protocol server channels configured", failure.getMessage());
-        assertFalse(server.isRunning());
-        GpsServerResources resources = snapshotResources(server);
-        assertTrue(resources.serverChannels().isEmpty());
-        assertNull(resources.bossEventLoopGroup());
-        assertNull(resources.workerEventLoopGroup());
+        GpsServerResources resourcesAfterStart = snapshotResources(givenServer);
+        assertTrue(resourcesAfterStart.serverChannels().isEmpty());
+        assertNull(resourcesAfterStart.bossEventLoopGroup());
+        assertNull(resourcesAfterStart.workerEventLoopGroup());
     }
 
     //TODO refactor
