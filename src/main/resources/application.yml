@@ -13,3 +13,6 @@ gps-server:
     lime:
       port: 5003
       read-timeout: 4m
+
+tracker-login:
+  client: stub
