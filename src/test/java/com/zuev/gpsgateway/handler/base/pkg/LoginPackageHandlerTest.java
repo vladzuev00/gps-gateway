@@ -1,5 +1,6 @@
 package com.zuev.gpsgateway.handler.base.pkg;
 
+import com.zuev.gpsgateway.client.login.TrackerLoginClient;
 import com.zuev.gpsgateway.handler.base.pkg.PackageHandler.HandlingResult;
 import com.zuev.gpsgateway.handler.base.pkg.PackageHandler.HandlingResult.Reply;
 import com.zuev.gpsgateway.handler.base.pkg.PackageHandler.HandlingResult.ReplyAndClose;
@@ -8,7 +9,6 @@ import com.zuev.gpsgateway.model.TrackerLoginResult.Success;
 import com.zuev.gpsgateway.model.TrackerLoginResult.UnknownImei;
 import com.zuev.gpsgateway.model.TrackerLoginResult.WrongPassword;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
-import com.zuev.gpsgateway.service.TrackerLoginService;
 import com.zuev.gpsgateway.util.ChannelAttributeUtil;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 public final class LoginPackageHandlerTest {
 
     @Mock
-    private TrackerLoginService mockedTrackerLoginService;
+    private TrackerLoginClient mockedTrackerLoginClient;
 
     @Mock
     private TrackerChannelRegistry mockedTrackerChannelRegistry;
@@ -41,7 +41,7 @@ public final class LoginPackageHandlerTest {
 
     @BeforeEach
     public void initializeHandler() {
-        handler = new TestLoginPackageHandler(mockedTrackerLoginService, mockedTrackerChannelRegistry);
+        handler = new TestLoginPackageHandler(mockedTrackerLoginClient, mockedTrackerChannelRegistry);
     }
 
     @Test
@@ -52,7 +52,7 @@ public final class LoginPackageHandlerTest {
             TestLoginPackage givenPackage = new TestLoginPackage("356307042441013", "pass");
 
             Tracker givenTracker = new Tracker(255, "356307042441013");
-            when(mockedTrackerLoginService.loginAsync("356307042441013", "pass"))
+            when(mockedTrackerLoginClient.loginAsync("356307042441013", "pass"))
                     .thenReturn(completedFuture(new Success(givenTracker)));
 
             CompletableFuture<HandlingResult> future = handler.handleAsyncInternal(givenPackage, givenContext);
@@ -74,7 +74,7 @@ public final class LoginPackageHandlerTest {
             ChannelHandlerContext givenContext = givenChannel.pipeline().firstContext();
             TestLoginPackage givenPackage = new TestLoginPackage("356307042441013", "pass");
 
-            when(mockedTrackerLoginService.loginAsync("356307042441013", "pass"))
+            when(mockedTrackerLoginClient.loginAsync("356307042441013", "pass"))
                     .thenReturn(completedFuture(new UnknownImei()));
 
             CompletableFuture<HandlingResult> future = handler.handleAsyncInternal(givenPackage, givenContext);
@@ -96,7 +96,7 @@ public final class LoginPackageHandlerTest {
             ChannelHandlerContext givenContext = givenChannel.pipeline().firstContext();
             TestLoginPackage givenPackage = new TestLoginPackage("356307042441013", "pass");
 
-            when(mockedTrackerLoginService.loginAsync("356307042441013", "pass"))
+            when(mockedTrackerLoginClient.loginAsync("356307042441013", "pass"))
                     .thenReturn(completedFuture(new WrongPassword()));
 
             CompletableFuture<HandlingResult> future = handler.handleAsyncInternal(givenPackage, givenContext);
@@ -125,9 +125,9 @@ public final class LoginPackageHandlerTest {
 
     private static final class TestLoginPackageHandler extends LoginPackageHandler<TestLoginPackage> {
 
-        public TestLoginPackageHandler(TrackerLoginService trackerLoginService,
+        public TestLoginPackageHandler(TrackerLoginClient trackerLoginClient,
                                        TrackerChannelRegistry trackerChannelRegistry) {
-            super(TestLoginPackage.class, trackerLoginService, trackerChannelRegistry);
+            super(TestLoginPackage.class, trackerLoginClient, trackerChannelRegistry);
         }
 
         @Override
