@@ -16,3 +16,10 @@ gps-server:
 
 tracker-login:
   client: stub
+  stub:
+    trackers:
+      - id: 1
+        imei: "000000000000001"
+      - id: 2
+        imei: "000000000000002"
+        password: "pass"
