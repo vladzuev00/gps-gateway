@@ -17,23 +17,23 @@ import static java.util.concurrent.CompletableFuture.completedFuture;
 @Component
 @ConditionalOnProperty(prefix = "tracker-login", name = "client", havingValue = "stub")
 public final class StubTrackerLoginClient implements TrackerLoginClient {
-    private static final Map<String, TrackerWithPassword> TRACKERS_WITH_PASSWORDS_BY_IMEIS = Map.of(
-            "123456789012345", new TrackerWithPassword(new Tracker(1L, "123456789012345"), null),
-            "987654321098765", new TrackerWithPassword(new Tracker(2L, "987654321098765"), "pass")
+    private static final Map<String, TrackerAndPassword> TRACKERS_AND_PASSWORDS_BY_IMEIS = Map.of(
+            "123456789012345", new TrackerAndPassword(new Tracker(1L, "123456789012345"), null),
+            "987654321098765", new TrackerAndPassword(new Tracker(2L, "987654321098765"), "pass")
     );
 
     @Override
     public CompletableFuture<TrackerLoginResult> loginAsync(String imei, String password) {
-        TrackerWithPassword trackerWithPassword = TRACKERS_WITH_PASSWORDS_BY_IMEIS.get(imei);
-        if (trackerWithPassword == null) {
+        TrackerAndPassword trackerAndPassword = TRACKERS_AND_PASSWORDS_BY_IMEIS.get(imei);
+        if (trackerAndPassword == null) {
             return completedFuture(new UnknownImei());
         }
-        if (!Objects.equals(trackerWithPassword.password(), password)) {
+        if (!Objects.equals(trackerAndPassword.password(), password)) {
             return completedFuture(new WrongPassword());
         }
-        return completedFuture(new Success(trackerWithPassword.tracker()));
+        return completedFuture(new Success(trackerAndPassword.tracker()));
     }
 
-    private record TrackerWithPassword(Tracker tracker, String password) {
+    private record TrackerAndPassword(Tracker tracker, String password) {
     }
 }
