@@ -18,8 +18,8 @@ import static java.util.concurrent.CompletableFuture.completedFuture;
 @ConditionalOnProperty(prefix = "tracker-login", name = "client", havingValue = "stub")
 public final class StubTrackerLoginClient implements TrackerLoginClient {
     private static final Map<String, TrackerAndPassword> TRACKERS_AND_PASSWORDS_BY_IMEIS = Map.of(
-            "123456789012345", new TrackerAndPassword(new Tracker(1L, "123456789012345"), null),
-            "987654321098765", new TrackerAndPassword(new Tracker(2L, "987654321098765"), "pass")
+            "000000000000001", new TrackerAndPassword(new Tracker(1L, "000000000000001"), null),
+            "000000000000002", new TrackerAndPassword(new Tracker(2L, "000000000000002"), "pass")
     );
 
     @Override
