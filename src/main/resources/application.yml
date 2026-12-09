@@ -5,21 +5,21 @@ gps-server:
   worker-event-loop-count: ${GPS_SERVER_WORKER_EVENT_LOOP_COUNT:1}
   protocols:
     mango:
-      port: ${MANGO_PORT}
-      read-timeout: ${MANGO_READ_TIMEOUT:5m}
+      port: ${GPS_SERVER_MANGO_PORT}
+      read-timeout: ${GPS_SERVER_MANGO_READ_TIMEOUT:5m}
     cherry:
-      port: ${CHERRY_PORT}
-      read-timeout: ${CHERRY_READ_TIMEOUT:5m}
+      port: ${GPS_SERVER_CHERRY_PORT}
+      read-timeout: ${GPS_SERVER_CHERRY_READ_TIMEOUT:5m}
     lime:
-      port: ${LIME_PORT}
-      read-timeout: ${LIME_READ_TIMEOUT:5m}
+      port: ${GPS_SERVER_LIME_PORT}
+      read-timeout: ${GPS_SERVER_LIME_READ_TIMEOUT:5m}
 
 tracker-login:
   client: stub
 
 kafka:
   bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
-  schema-registry-url: ${SCHEMA_REGISTRY_URL}
+  schema-registry-url: ${KAFKA_SCHEMA_REGISTRY_URL}
   topics:
     messages: tracker.messages.raw
   producers:
