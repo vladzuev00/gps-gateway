@@ -23,3 +23,17 @@ tracker-login:
       - id: 2
         imei: "000000000000002"
         password: "pass"
+
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+  schema-registry-url: ${SCHEMA_REGISTRY_URL}
+  producers:
+    messages:
+      topic: tracker.messages.raw
+      key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        avro.reflection.allow.null: true
+        schema.reflection: true
