@@ -1,5 +1,6 @@
 package com.zuev.gpsgateway.client.login;
 
+import com.zuev.gpsgateway.base.AbstractSpringBootTest;
 import com.zuev.gpsgateway.client.login.StubTrackerLoginClient.StubTracker;
 import com.zuev.gpsgateway.model.Tracker;
 import com.zuev.gpsgateway.model.TrackerLoginResult;
@@ -11,7 +12,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Map;
 import java.util.stream.Stream;
@@ -19,8 +19,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.util.ReflectionTestUtils.getField;
 
-@SpringBootTest
-public final class StubTrackerLoginClientTest {
+public final class StubTrackerLoginClientTest extends AbstractSpringBootTest {
 
     @Autowired
     private StubTrackerLoginClient client;
