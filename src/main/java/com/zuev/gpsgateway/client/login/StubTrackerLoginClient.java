@@ -16,23 +16,20 @@ import java.util.concurrent.CompletableFuture;
 import static java.util.concurrent.CompletableFuture.completedFuture;
 import static java.util.stream.Collectors.toUnmodifiableMap;
 
-//TODO refactor
 @Component
 @ConditionalOnProperty(prefix = "tracker-login", name = "client", havingValue = "stub")
 public final class StubTrackerLoginClient implements TrackerLoginClient {
-    private final Map<String, TrackerAndPassword> trackersAndPasswordsByImeis;
+    private final Map<String, TrackerAndPassword> trackerAndPasswordsByImeis;
 
     public StubTrackerLoginClient(TrackerLoginStubProperties properties) {
-        trackersAndPasswordsByImeis = properties.trackers().stream()
-                .collect(toUnmodifiableMap(
-                        TrackerLoginStubProperties.Tracker::imei,
-                        tracker -> new TrackerAndPassword(new Tracker(tracker.id(), tracker.imei()), tracker.password())
-                ));
+        trackerAndPasswordsByImeis = properties.trackers()
+                .stream()
+                .collect(toUnmodifiableMap(TrackerLoginStubProperties.Tracker::imei, this::createTrackerAndPassword));
     }
 
     @Override
     public CompletableFuture<TrackerLoginResult> loginAsync(String imei, String password) {
-        TrackerAndPassword trackerAndPassword = trackersAndPasswordsByImeis.get(imei);
+        TrackerAndPassword trackerAndPassword = trackerAndPasswordsByImeis.get(imei);
         if (trackerAndPassword == null) {
             return completedFuture(new UnknownImei());
         }
@@ -40,6 +37,10 @@ public final class StubTrackerLoginClient implements TrackerLoginClient {
             return completedFuture(new WrongPassword());
         }
         return completedFuture(new Success(trackerAndPassword.tracker()));
+    }
+
+    private TrackerAndPassword createTrackerAndPassword(TrackerLoginStubProperties.Tracker tracker) {
+        return new TrackerAndPassword(new Tracker(tracker.id(), tracker.imei()), tracker.password());
     }
 
     private record TrackerAndPassword(Tracker tracker, String password) {
