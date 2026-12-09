@@ -5,8 +5,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 import static org.springframework.boot.SpringApplication.run;
 
-@ConfigurationPropertiesScan
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class GpsGatewayApplication {
 
     public static void main(String[] args) {
