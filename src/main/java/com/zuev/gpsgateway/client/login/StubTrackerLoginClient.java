@@ -19,30 +19,30 @@ import static java.util.stream.Collectors.toUnmodifiableMap;
 @Component
 @ConditionalOnProperty(prefix = "tracker-login", name = "client", havingValue = "stub")
 public final class StubTrackerLoginClient implements TrackerLoginClient {
-    private final Map<String, TrackerAndPassword> trackerAndPasswordsByImeis;
+    private final Map<String, StubTracker> stubTrackersByImeis;
 
     public StubTrackerLoginClient(TrackerLoginStubProperties properties) {
-        trackerAndPasswordsByImeis = properties.trackers()
+        stubTrackersByImeis = properties.trackers()
                 .stream()
-                .collect(toUnmodifiableMap(TrackerLoginStubProperties.Tracker::imei, this::createTrackerAndPassword));
+                .collect(toUnmodifiableMap(TrackerLoginStubProperties.Tracker::imei, this::createStubTracker));
     }
 
     @Override
     public CompletableFuture<TrackerLoginResult> loginAsync(String imei, String password) {
-        TrackerAndPassword trackerAndPassword = trackerAndPasswordsByImeis.get(imei);
-        if (trackerAndPassword == null) {
+        StubTracker stubTracker = stubTrackersByImeis.get(imei);
+        if (stubTracker == null) {
             return completedFuture(new UnknownImei());
         }
-        if (!Objects.equals(trackerAndPassword.password(), password)) {
+        if (!Objects.equals(stubTracker.password(), password)) {
             return completedFuture(new WrongPassword());
         }
-        return completedFuture(new Success(trackerAndPassword.tracker()));
+        return completedFuture(new Success(stubTracker.tracker()));
     }
 
-    private TrackerAndPassword createTrackerAndPassword(TrackerLoginStubProperties.Tracker tracker) {
-        return new TrackerAndPassword(new Tracker(tracker.id(), tracker.imei()), tracker.password());
+    private StubTracker createStubTracker(TrackerLoginStubProperties.Tracker tracker) {
+        return new StubTracker(new Tracker(tracker.id(), tracker.imei()), tracker.password());
     }
 
-    record TrackerAndPassword(Tracker tracker, String password) {
+    record StubTracker(Tracker tracker, String password) {
     }
 }
