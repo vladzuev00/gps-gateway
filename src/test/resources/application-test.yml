@@ -1,0 +1,26 @@
+gps-server:
+  # noinspection SpringBootApplicationYaml
+  enabled: false
+  boss-event-loop-count: 1
+  worker-event-loop-count: 2
+  protocols:
+    mango:
+      port: 1000
+      read-timeout: 10s
+    cherry:
+      port: 1001
+      read-timeout: 20s
+    lime:
+      port: 1002
+      read-timeout: 30s
+
+tracker-login:
+  client: stub
+  stub:
+    trackers:
+      - id: 1
+        imei: "000000000000001"
+      - id: 2
+        imei: "000000000000002"
+        password: "pass"
+
