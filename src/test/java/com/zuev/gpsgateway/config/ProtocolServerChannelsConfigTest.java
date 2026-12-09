@@ -1,18 +1,17 @@
 package com.zuev.gpsgateway.config;
 
+import com.zuev.gpsgateway.base.AbstractSpringBootTest;
 import com.zuev.gpsgateway.channelinitializer.cherry.CherryProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.lime.LimeProtocolChannelInitializer;
 import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitializer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-@SpringBootTest
-public final class ProtocolServerChannelsConfigTest {
+public final class ProtocolServerChannelsConfigTest extends AbstractSpringBootTest {
 
     @Autowired
     @Qualifier("mangoServerChannelConfig")
@@ -38,21 +37,21 @@ public final class ProtocolServerChannelsConfigTest {
     @Test
     public void mangoServerChannelConfigShouldBeCreated() {
         assertEquals("Mango", mangoServerChannelConfig.protocolName());
-        assertEquals(1, mangoServerChannelConfig.port());
+        assertEquals(1000, mangoServerChannelConfig.port());
         assertSame(mockedMangoProtocolChannelInitializer, mangoServerChannelConfig.childChannelInitializer());
     }
 
     @Test
     public void cherryServerChannelConfigShouldBeCreated() {
         assertEquals("Cherry", cherryServerChannelConfig.protocolName());
-        assertEquals(2, cherryServerChannelConfig.port());
+        assertEquals(1001, cherryServerChannelConfig.port());
         assertSame(mockedCherryProtocolChannelInitializer, cherryServerChannelConfig.childChannelInitializer());
     }
 
     @Test
     public void limeServerChannelConfigShouldBeCreated() {
         assertEquals("Lime", limeServerChannelConfig.protocolName());
-        assertEquals(3, limeServerChannelConfig.port());
+        assertEquals(1002, limeServerChannelConfig.port());
         assertSame(mockedLimeProtocolChannelInitializer, limeServerChannelConfig.childChannelInitializer());
     }
 }
