@@ -43,6 +43,6 @@ public final class StubTrackerLoginClient implements TrackerLoginClient {
         return new TrackerAndPassword(new Tracker(tracker.id(), tracker.imei()), tracker.password());
     }
 
-    private record TrackerAndPassword(Tracker tracker, String password) {
+    record TrackerAndPassword(Tracker tracker, String password) {
     }
 }
