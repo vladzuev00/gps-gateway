@@ -17,7 +17,7 @@ gps-server:
 tracker-login:
   client: stub
   stub:
-    trackers:
+    trackers: []
 
 kafka:
   bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
