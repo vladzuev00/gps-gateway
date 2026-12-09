@@ -1,5 +1,6 @@
 package com.zuev.gpsgateway.handler.base.pkg;
 
+import com.zuev.gpsgateway.client.login.TrackerLoginClient;
 import com.zuev.gpsgateway.handler.base.pkg.PackageHandler.HandlingResult.Reply;
 import com.zuev.gpsgateway.handler.base.pkg.PackageHandler.HandlingResult.ReplyAndClose;
 import com.zuev.gpsgateway.model.Tracker;
@@ -7,7 +8,6 @@ import com.zuev.gpsgateway.model.TrackerLoginResult.Success;
 import com.zuev.gpsgateway.model.TrackerLoginResult.UnknownImei;
 import com.zuev.gpsgateway.model.TrackerLoginResult.WrongPassword;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
-import com.zuev.gpsgateway.service.TrackerLoginService;
 import io.netty.channel.ChannelHandlerContext;
 
 import java.util.concurrent.CompletableFuture;
@@ -16,14 +16,14 @@ import static com.zuev.gpsgateway.util.ChannelAttributeUtil.setImei;
 import static com.zuev.gpsgateway.util.ChannelAttributeUtil.setTracker;
 
 public abstract class LoginPackageHandler<PKG> extends PackageHandler<PKG> {
-    private final TrackerLoginService trackerLoginService;
+    private final TrackerLoginClient trackerLoginClient;
     private final TrackerChannelRegistry trackerChannelRegistry;
 
     public LoginPackageHandler(Class<PKG> packageType,
-                               TrackerLoginService trackerLoginService,
+                               TrackerLoginClient trackerLoginClient,
                                TrackerChannelRegistry trackerChannelRegistry) {
         super(packageType);
-        this.trackerLoginService = trackerLoginService;
+        this.trackerLoginClient = trackerLoginClient;
         this.trackerChannelRegistry = trackerChannelRegistry;
     }
 
@@ -32,7 +32,7 @@ public abstract class LoginPackageHandler<PKG> extends PackageHandler<PKG> {
         String imei = getImei(pkg);
         setImei(context, imei);
         String password = getPassword(pkg);
-        return trackerLoginService.loginAsync(imei, password)
+        return trackerLoginClient.loginAsync(imei, password)
                 .thenApplyAsync(
                         result -> switch (result) {
                             case Success(Tracker tracker) -> handleSuccess(pkg, tracker, context);

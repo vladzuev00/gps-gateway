@@ -1,12 +1,12 @@
 package com.zuev.gpsgateway.handler.cherry.pkg;
 
+import com.zuev.gpsgateway.client.login.TrackerLoginClient;
 import com.zuev.gpsgateway.exception.PasswordNotSupportedException;
 import com.zuev.gpsgateway.handler.base.pkg.LoginPackageHandler;
 import com.zuev.gpsgateway.model.Tracker;
 import com.zuev.gpsgateway.model.cherry.CherryLoginPackage;
 import com.zuev.gpsgateway.model.cherry.CherryLoginResponse;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
-import com.zuev.gpsgateway.service.TrackerLoginService;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,9 +14,9 @@ public final class CherryLoginPackageHandler extends LoginPackageHandler<CherryL
     private static final byte SUCCESS_STATUS = 0;
     private static final byte UNKNOWN_IMEI_STATUS = 1;
 
-    public CherryLoginPackageHandler(TrackerLoginService trackerLoginService,
+    public CherryLoginPackageHandler(TrackerLoginClient trackerLoginClient,
                                      TrackerChannelRegistry trackerChannelRegistry) {
-        super(CherryLoginPackage.class, trackerLoginService, trackerChannelRegistry);
+        super(CherryLoginPackage.class, trackerLoginClient, trackerChannelRegistry);
     }
 
     @Override

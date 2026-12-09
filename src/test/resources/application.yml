@@ -13,3 +13,13 @@ gps-server:
     lime:
       port: 3
       read-timeout: 3s
+
+tracker-login:
+  client: stub
+  stub:
+    trackers:
+      - id: 1
+        imei: "000000000000001"
+      - id: 2
+        imei: "000000000000002"
+        password: "pass"

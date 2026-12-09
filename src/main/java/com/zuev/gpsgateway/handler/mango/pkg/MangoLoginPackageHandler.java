@@ -1,11 +1,11 @@
 package com.zuev.gpsgateway.handler.mango.pkg;
 
+import com.zuev.gpsgateway.client.login.TrackerLoginClient;
 import com.zuev.gpsgateway.handler.base.pkg.LoginPackageHandler;
 import com.zuev.gpsgateway.model.Tracker;
 import com.zuev.gpsgateway.model.mango.MangoLoginPackage;
 import com.zuev.gpsgateway.model.mango.MangoLoginResponse;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
-import com.zuev.gpsgateway.service.TrackerLoginService;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,9 +14,9 @@ public final class MangoLoginPackageHandler extends LoginPackageHandler<MangoLog
     private static final byte UNKNOWN_IMEI_STATUS = 0x01;
     private static final byte WRONG_PASSWORD_STATUS = 0x02;
 
-    public MangoLoginPackageHandler(TrackerLoginService trackerLoginService,
+    public MangoLoginPackageHandler(TrackerLoginClient trackerLoginClient,
                                     TrackerChannelRegistry trackerChannelRegistry) {
-        super(MangoLoginPackage.class, trackerLoginService, trackerChannelRegistry);
+        super(MangoLoginPackage.class, trackerLoginClient, trackerChannelRegistry);
     }
 
     @Override
