@@ -24,5 +24,7 @@ kafka:
     messages: tracker.messages.raw
   producers:
     messages:
+      # noinspection SpringBootApplicationYaml
       key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      # noinspection SpringBootApplicationYaml
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
