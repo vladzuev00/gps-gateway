@@ -6,8 +6,8 @@ import com.zuev.gpsgateway.channelinitializer.mango.MangoProtocolChannelInitiali
 import com.zuev.gpsgateway.config.ProtocolServerChannelConfig;
 import com.zuev.gpsgateway.exception.ServerChannelCreationException;
 import com.zuev.gpsgateway.properties.GpsServerProperties;
-import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
-import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.Protocol;
+import com.zuev.gpsgateway.properties.GpsServerProperties.Protocols;
 import io.netty.channel.Channel;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.ServerChannel;
@@ -50,11 +50,7 @@ public final class GpsServerTest {
                 new GpsServerProperties(
                         1,
                         2,
-                        new ProtocolsProperties(
-                                new ProtocolProperties(3, null),
-                                new ProtocolProperties(4, null),
-                                new ProtocolProperties(5, null)
-                        )
+                        new Protocols(new Protocol(3, null), new Protocol(4, null), new Protocol(5, null))
                 ),
                 List.of(
                         new ProtocolServerChannelConfig("Mango", 3, mockedMangoChannelInitializer),
