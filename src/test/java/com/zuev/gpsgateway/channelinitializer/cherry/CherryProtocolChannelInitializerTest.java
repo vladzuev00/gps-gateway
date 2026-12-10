@@ -1,8 +1,8 @@
 package com.zuev.gpsgateway.channelinitializer.cherry;
 
 import com.zuev.gpsgateway.properties.GpsServerProperties;
-import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
-import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.Protocol;
+import com.zuev.gpsgateway.properties.GpsServerProperties.Protocols;
 import com.zuev.gpsgateway.decoder.cherry.CherryProtocolDecoder;
 import com.zuev.gpsgateway.decoder.cherry.pkg.CherryPackageDecoder;
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;
@@ -60,7 +60,7 @@ public final class CherryProtocolChannelInitializerTest {
                 new GpsServerProperties(
                         Integer.MAX_VALUE,
                         Integer.MAX_VALUE,
-                        new ProtocolsProperties(null, new ProtocolProperties(Integer.MAX_VALUE, null), null)
+                        new Protocols(null, new Protocol(Integer.MAX_VALUE, null), null)
                 ),
                 List.of(mockedFirstPackageDecoder, mockedSecondPackageDecoder),
                 List.of(mockedFirstPackageEncoder, mockedSecondPackageEncoder),
