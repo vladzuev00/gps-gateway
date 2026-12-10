@@ -1,8 +1,8 @@
 package com.zuev.gpsgateway.channelinitializer.lime;
 
 import com.zuev.gpsgateway.properties.GpsServerProperties;
-import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolProperties;
-import com.zuev.gpsgateway.properties.GpsServerProperties.ProtocolsProperties;
+import com.zuev.gpsgateway.properties.GpsServerProperties.Protocol;
+import com.zuev.gpsgateway.properties.GpsServerProperties.Protocols;
 import com.zuev.gpsgateway.decoder.lime.LimeProtocolDecoder;
 import com.zuev.gpsgateway.decoder.lime.pkg.LimePackageDecoder;
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;
@@ -56,7 +56,7 @@ public final class LimeProtocolChannelInitializerTest {
                 new GpsServerProperties(
                         Integer.MAX_VALUE,
                         Integer.MAX_VALUE,
-                        new ProtocolsProperties(null, null, new ProtocolProperties(Integer.MAX_VALUE, null))
+                        new Protocols(null, null, new Protocol(Integer.MAX_VALUE, null))
                 ),
                 List.of(mockedFirstPackageDecoder, mockedSecondPackageDecoder),
                 List.of(mockedFirstPackageEncoder, mockedSecondPackageEncoder),
