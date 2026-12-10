@@ -1,6 +1,9 @@
 package com.zuev.gpsgateway.properties;
 
 import com.zuev.gpsgateway.base.AbstractSpringBootTest;
+import com.zuev.gpsgateway.properties.KafkaProperties.KafkaMessageProducerProperties;
+import io.confluent.kafka.serializers.KafkaAvroSerializer;
+import org.apache.kafka.common.serialization.LongSerializer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
@@ -23,7 +26,11 @@ public final class KafkaPropertiesTest extends AbstractSpringBootTest {
 
     @Test
     public void propertiesShouldBeCreated() {
-        var expected = new KafkaProperties(List.of("kafka-1:9092", "kafka-2:9092"), "http://schema-registry:8081");
+        KafkaProperties expected = new KafkaProperties(
+                List.of("kafka-1:9092", "kafka-2:9092"),
+                "http://schema-registry:8081",
+                new KafkaMessageProducerProperties(LongSerializer.class, KafkaAvroSerializer.class)
+        );
         assertEquals(expected, properties);
     }
 }
