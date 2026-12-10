@@ -1,7 +1,9 @@
 package com.zuev.gpsgateway.properties;
 
 import com.zuev.gpsgateway.base.AbstractSpringBootTest;
-import com.zuev.gpsgateway.properties.KafkaProperties.KafkaMessageProducerProperties;
+import com.zuev.gpsgateway.properties.KafkaProperties.Producer;
+import com.zuev.gpsgateway.properties.KafkaProperties.Producers;
+import com.zuev.gpsgateway.properties.KafkaProperties.Topics;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import org.apache.kafka.common.serialization.LongSerializer;
 import org.junit.jupiter.api.Test;
@@ -29,7 +31,8 @@ public final class KafkaPropertiesTest extends AbstractSpringBootTest {
         KafkaProperties expected = new KafkaProperties(
                 List.of("kafka-1:9092", "kafka-2:9092"),
                 "http://schema-registry:8081",
-                new KafkaMessageProducerProperties(LongSerializer.class, KafkaAvroSerializer.class)
+                new Topics("tracker.messages.raw"),
+                new Producers(new Producer(LongSerializer.class, KafkaAvroSerializer.class))
         );
         assertEquals(expected, properties);
     }
