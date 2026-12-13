@@ -2,6 +2,7 @@ package com.zuev.gpsgateway.service;
 
 import com.zuev.gpsgateway.model.Message;
 import com.zuev.gpsgateway.properties.KafkaProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -14,18 +15,15 @@ import static java.util.concurrent.CompletableFuture.completedFuture;
 import static java.util.concurrent.CompletableFuture.supplyAsync;
 
 @Service
+@RequiredArgsConstructor
 public final class MessageService {
+    @Qualifier("messageKafkaTemplate")
     private final KafkaTemplate<Long, Message> kafkaTemplate;
-    private final KafkaProperties kafkaProperties;
-    private final Executor messagePublishExecutor;
 
-    public MessageService(@Qualifier("messageKafkaTemplate") KafkaTemplate<Long, Message> kafkaTemplate,
-                          KafkaProperties kafkaProperties,
-                          @Qualifier("messagePublishExecutorService") Executor messagePublishExecutor) {
-        this.kafkaTemplate = kafkaTemplate;
-        this.kafkaProperties = kafkaProperties;
-        this.messagePublishExecutor = messagePublishExecutor;
-    }
+    private final KafkaProperties kafkaProperties;
+
+    @Qualifier("messagePublishExecutorService")
+    private final Executor messagePublishExecutor;
 
     public CompletableFuture<Void> publishAllAsync(List<Message> messages) {
         if (messages.isEmpty()) {
