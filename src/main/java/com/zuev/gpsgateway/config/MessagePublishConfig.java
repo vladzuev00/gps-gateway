@@ -8,10 +8,10 @@ import java.util.concurrent.ExecutorService;
 import static java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor;
 
 @Configuration
-public class MessagePublishingConfig {
+public class MessagePublishConfig {
 
-    @Bean(destroyMethod = "close")
-    public ExecutorService messagePublishExecutor() {
+    @Bean
+    public ExecutorService messagePublishExecutorService() {
         return newVirtualThreadPerTaskExecutor();
     }
 }

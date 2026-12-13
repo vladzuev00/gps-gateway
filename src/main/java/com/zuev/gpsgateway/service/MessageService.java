@@ -21,7 +21,7 @@ public final class MessageService {
 
     public MessageService(@Qualifier("messageKafkaTemplate") KafkaTemplate<Long, Message> kafkaTemplate,
                           KafkaProperties kafkaProperties,
-                          @Qualifier("messagePublishExecutor") Executor messagePublishExecutor) {
+                          @Qualifier("messagePublishExecutorService") Executor messagePublishExecutor) {
         this.kafkaTemplate = kafkaTemplate;
         this.kafkaProperties = kafkaProperties;
         this.messagePublishExecutor = messagePublishExecutor;
