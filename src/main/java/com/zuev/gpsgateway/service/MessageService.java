@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
-import static java.util.concurrent.CompletableFuture.completedFuture;
 import static java.util.concurrent.CompletableFuture.supplyAsync;
 
 @Service
@@ -27,9 +26,6 @@ public final class MessageService {
     private final ExecutorService publishExecutorService;
 
     public CompletableFuture<Void> publishAllAsync(List<Message> messages) {
-        if (messages.isEmpty()) {
-            return completedFuture(null);
-        }
         return supplyAsync(
                 () -> messages.stream()
                         .map(this::publishAsync)
