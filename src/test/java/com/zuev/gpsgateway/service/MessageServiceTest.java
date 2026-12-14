@@ -16,13 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -38,15 +39,19 @@ public final class MessageServiceTest {
     @Mock
     private KafkaProperties mockedKafkaProperties;
 
+    @Mock
+    private ExecutorService mockedExecutorService;
+
     private MessageService service;
 
     @BeforeEach
     public void initializeService() {
-        service = new MessageService(mockedKafkaTemplate, mockedKafkaProperties, Runnable::run);
+        service = new MessageService(mockedKafkaTemplate, mockedKafkaProperties, mockedExecutorService);
     }
 
     @Test
     public void messagesShouldBePublished() {
+        runSubmittedTasksInline();
         when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
         Message givenFirstMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
         Message givenSecondMessage = new Message(27.6, 54.0, 2000, null, null, null, null, null, Map.of(), 2L);
@@ -69,6 +74,7 @@ public final class MessageServiceTest {
 
     @Test
     public void publicationShouldFailWhenSendFutureFails() {
+        runSubmittedTasksInline();
         when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
         Message givenMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
         CompletableFuture<SendResult<Long, Message>> givenSendFuture = new CompletableFuture<>();
@@ -84,6 +90,7 @@ public final class MessageServiceTest {
 
     @Test
     public void publicationShouldFailWhenSendThrowsException() {
+        runSubmittedTasksInline();
         when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
         Message givenMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
         RuntimeException givenException = new RuntimeException("Serialization failed");
@@ -100,25 +107,30 @@ public final class MessageServiceTest {
         CompletableFuture<Void> actual = service.publishAllAsync(List.of());
 
         assertNull(actual.join());
-        verifyNoInteractions(mockedKafkaTemplate);
+        verifyNoInteractions(mockedKafkaTemplate, mockedExecutorService);
     }
 
     @Test
     public void messagesShouldBePublishedUsingExecutor() {
         when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
-        Executor givenExecutor = mock(Executor.class);
-        MessageService givenService = new MessageService(mockedKafkaTemplate, mockedKafkaProperties, givenExecutor);
         Message givenMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
         when(mockedKafkaTemplate.send(GIVEN_TOPIC, 1L, givenMessage)).thenReturn(CompletableFuture.completedFuture(null));
 
-        CompletableFuture<Void> actual = givenService.publishAllAsync(List.of(givenMessage));
+        CompletableFuture<Void> actual = service.publishAllAsync(List.of(givenMessage));
 
         assertFalse(actual.isDone());
         verifyNoInteractions(mockedKafkaTemplate);
         ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
-        verify(givenExecutor).execute(taskCaptor.capture());
+        verify(mockedExecutorService).execute(taskCaptor.capture());
         taskCaptor.getValue().run();
         assertNull(actual.join());
         verify(mockedKafkaTemplate).send(GIVEN_TOPIC, 1L, givenMessage);
+    }
+
+    private void runSubmittedTasksInline() {
+        doAnswer(invocation -> {
+            invocation.getArgument(0, Runnable.class).run();
+            return null;
+        }).when(mockedExecutorService).execute(any(Runnable.class));
     }
 }
