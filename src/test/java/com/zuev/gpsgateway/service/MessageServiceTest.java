@@ -14,8 +14,10 @@ import org.springframework.kafka.support.SendResult;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import static java.util.Collections.emptyMap;
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,7 +43,8 @@ public final class MessageServiceTest {
     }
 
     @Test
-    public void allMessagesShouldBePublishedAsync() {
+    public void allMessagesShouldBePublishedAsync()
+            throws Exception {
         List<Message> givenMessages = List.of(
                 new Message(27.5, 53.9, 1000, null, null, null, null, null, emptyMap(), 255L),
                 new Message(27.6, 54.0, 2000, null, null, null, null, null, emptyMap(), 256L)
@@ -64,7 +67,7 @@ public final class MessageServiceTest {
         givenFirstFuture.complete(null);
         assertFalse(actual.isDone());
         givenSecondFuture.complete(null);
-        assertNull(actual.join());
+        assertNull(actual.get(1, SECONDS));
     }
 
     private void stubExecuteAsyncTasksAsSync() {
