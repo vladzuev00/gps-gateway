@@ -63,7 +63,7 @@ public final class MessageServiceTest {
         givenFirstFuture.complete(null);
         assertFalse(actual.isDone());
         givenSecondFuture.complete(null);
-        assertTrue(actual.isDone());
+        assertNull(actual.join());
         assertSame(SUCCESS, actual.state());
     }
 
