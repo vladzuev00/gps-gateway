@@ -61,6 +61,7 @@ public final class MessageServiceTest {
         CompletableFuture<Void> actual = service.publishAllAsync(givenMessages);
         assertFalse(actual.isDone());
         givenFirstFuture.complete(null);
+        assertFalse(actual.isDone());
         givenSecondFuture.complete(null);
         assertTrue(actual.isDone());
     }
