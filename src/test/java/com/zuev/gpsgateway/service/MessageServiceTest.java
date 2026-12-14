@@ -65,61 +65,6 @@ public final class MessageServiceTest {
         assertTrue(actual.isDone());
     }
 
-//    @Test
-//    public void publicationShouldFailWhenSendFutureFails() {
-//        configureExecutorToExecuteTasksSync();
-//        when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
-//        Message givenMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
-//        CompletableFuture<SendResult<Long, Message>> givenSendFuture = new CompletableFuture<>();
-//        RuntimeException givenException = new RuntimeException("Kafka unavailable");
-//        when(mockedKafkaTemplate.send(GIVEN_TOPIC, 1L, givenMessage)).thenReturn(givenSendFuture);
-//
-//        CompletableFuture<Void> actual = service.publishAllAsync(List.of(givenMessage));
-//        givenSendFuture.completeExceptionally(givenException);
-//
-//        CompletionException actualException = assertThrows(CompletionException.class, actual::join);
-//        assertSame(givenException, actualException.getCause());
-//    }
-//
-//    @Test
-//    public void publicationShouldFailWhenSendThrowsException() {
-//        configureExecutorToExecuteTasksSync();
-//        when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
-//        Message givenMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
-//        RuntimeException givenException = new RuntimeException("Serialization failed");
-//        when(mockedKafkaTemplate.send(GIVEN_TOPIC, 1L, givenMessage)).thenThrow(givenException);
-//
-//        CompletableFuture<Void> actual = service.publishAllAsync(List.of(givenMessage));
-//
-//        CompletionException actualException = assertThrows(CompletionException.class, actual::join);
-//        assertSame(givenException, actualException.getCause());
-//    }
-//
-//    @Test
-//    public void emptyMessagesShouldNotBePublished() {
-//        CompletableFuture<Void> actual = service.publishAllAsync(List.of());
-//
-//        assertNull(actual.join());
-//        verifyNoInteractions(mockedKafkaTemplate, mockedExecutorService);
-//    }
-//
-//    @Test
-//    public void messagesShouldBePublishedUsingExecutor() {
-//        when(mockedKafkaProperties.topics()).thenReturn(new Topics(GIVEN_TOPIC));
-//        Message givenMessage = new Message(27.5, 53.9, 1000, null, null, null, null, null, Map.of(), 1L);
-//        when(mockedKafkaTemplate.send(GIVEN_TOPIC, 1L, givenMessage)).thenReturn(CompletableFuture.completedFuture(null));
-//
-//        CompletableFuture<Void> actual = service.publishAllAsync(List.of(givenMessage));
-//
-//        assertFalse(actual.isDone());
-//        verifyNoInteractions(mockedKafkaTemplate);
-//        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
-//        verify(mockedExecutorService).execute(taskCaptor.capture());
-//        taskCaptor.getValue().run();
-//        assertNull(actual.join());
-//        verify(mockedKafkaTemplate).send(GIVEN_TOPIC, 1L, givenMessage);
-//    }
-
     private void stubExecuteAsyncTasksAsSync() {
         doAnswer(
                 invocation -> {
