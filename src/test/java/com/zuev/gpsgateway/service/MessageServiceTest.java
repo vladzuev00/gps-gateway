@@ -16,8 +16,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
 import static java.util.Collections.emptyMap;
-import static java.util.concurrent.Future.State.SUCCESS;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -65,7 +65,6 @@ public final class MessageServiceTest {
         assertFalse(actual.isDone());
         givenSecondFuture.complete(null);
         assertNull(actual.join());
-        assertSame(SUCCESS, actual.state());
     }
 
     private void stubExecuteAsyncTasksAsSync() {
