@@ -32,4 +32,4 @@ kafka:
   consumers:
     commands:
       enabled: true
-      group-id: gps-gateway-commands-${GPS_GATEWAY_INSTANCE_ID}
+      group-id: gps-gateway-${GPS_GATEWAY_INSTANCE_ID}
