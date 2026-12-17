@@ -2,7 +2,7 @@ kafka:
   consumers:
     commands:
       enabled: false
-      group-id: gps-gateway-commands-test
+      group-id: gps-gateway-test
 
 gps-server:
   # noinspection SpringBootApplicationYaml
