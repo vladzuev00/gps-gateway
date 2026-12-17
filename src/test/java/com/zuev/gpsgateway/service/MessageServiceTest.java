@@ -51,7 +51,7 @@ public final class MessageServiceTest {
 
         stubExecuteAsyncTasksAsSync();
 
-        when(mockedKafkaProperties.topics()).thenReturn(new Topics("test-messages"));
+        when(mockedKafkaProperties.topics()).thenReturn(new Topics("test-messages", "test-commands"));
 
         CompletableFuture<SendResult<Long, Message>> givenFirstFuture = new CompletableFuture<>();
         when(mockedKafkaTemplate.send(eq("test-messages"), eq(255L), same(givenMessages.getFirst())))

@@ -22,9 +22,14 @@ kafka:
   schema-registry-url: ${KAFKA_SCHEMA_REGISTRY_URL}
   topics:
     messages: tracker.messages.raw
+    commands: tracker.commands
   producers:
     messages:
       # noinspection SpringBootApplicationYaml
       key-serializer: org.apache.kafka.common.serialization.LongSerializer
       # noinspection SpringBootApplicationYaml
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+  consumers:
+    commands:
+      enabled: true
+      group-id: gps-gateway-commands-${GPS_GATEWAY_INSTANCE_ID}
