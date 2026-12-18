@@ -20,6 +20,7 @@ import java.util.Map;
 import static io.confluent.kafka.serializers.AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG;
 import static org.apache.kafka.clients.consumer.ConsumerConfig.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.kafka.listener.ContainerProperties.AckMode.MANUAL;
 
@@ -38,7 +39,7 @@ public final class KafkaConsumerConfigTest {
                 new Consumers(new Consumer(false, "gps-gateway-first")),
                 new Consumers(new Consumer(false, "gps-gateway-second"))
         );
-        KafkaConsumerConfig config = new KafkaConsumerConfig(mockedProperties, new CommandMessageConverter());
+        KafkaConsumerConfig config = new KafkaConsumerConfig(mockedProperties, mock(CommandMessageConverter.class));
 
         var firstFactory = config.commandKafkaListenerContainerFactory();
         var secondFactory = config.commandKafkaListenerContainerFactory();
