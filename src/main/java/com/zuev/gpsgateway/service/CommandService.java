@@ -37,15 +37,18 @@ public final class CommandService {
 
     private CompletableFuture<Void> writeAsync(Channel channel, Object command) {
         CompletableFuture<Void> result = new CompletableFuture<>();
-        channel.writeAndFlush(command).addListener(future -> {
-            if (future.isSuccess()) {
-                result.complete(null);
-            } else if (future.isCancelled()) {
-                result.cancel(false);
-            } else {
-                result.completeExceptionally(future.cause());
-            }
-        });
+        channel.writeAndFlush(command)
+                .addListener(
+                        future -> {
+                            if (future.isSuccess()) {
+                                result.complete(null);
+                            } else if (future.isCancelled()) {
+                                result.cancel(false);
+                            } else {
+                                result.completeExceptionally(future.cause());
+                            }
+                        }
+                );
         return result;
     }
 }
