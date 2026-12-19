@@ -2,20 +2,15 @@ package com.zuev.gpsgateway.consumer;
 
 import com.zuev.gpsgateway.model.lime.LimeSetDataIntervalCommand;
 import com.zuev.gpsgateway.service.CommandService;
-import com.zuev.gpsgateway.service.CommandValidationService;
-import com.zuev.gpsgateway.validator.command.lime.LimeSetDataIntervalCommandValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.support.GenericMessage;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -31,14 +26,12 @@ public final class CommandConsumerTest {
 
     @BeforeEach
     public void initializeConsumer() {
-        consumer = new CommandConsumer(mockedService,
-                new CommandValidationService(List.of(new LimeSetDataIntervalCommandValidator())));
+        consumer = new CommandConsumer(mockedService);
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = {1, 60, 65_535})
-    public void commandShouldBeConsumed(int givenSeconds) {
-        LimeSetDataIntervalCommand givenCommand = new LimeSetDataIntervalCommand(givenSeconds);
+    @Test
+    public void commandShouldBeConsumed() {
+        LimeSetDataIntervalCommand givenCommand = new LimeSetDataIntervalCommand(60);
         CompletableFuture<Void> givenFuture = new CompletableFuture<>();
         when(mockedService.sendAsync(1L, givenCommand)).thenReturn(givenFuture);
 
@@ -47,27 +40,6 @@ public final class CommandConsumerTest {
         assertSame(givenFuture, actual);
         assertFalse(actual.isDone());
         verify(mockedService).sendAsync(1L, givenCommand);
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {-1, 0, 65_536})
-    public void invalidIntervalShouldBeRejected(int givenSeconds) {
-        CompletableFuture<Void> actual = consumer.consume(new GenericMessage<>(new LimeSetDataIntervalCommand(givenSeconds)), 1L);
-
-        CompletionException exception = assertThrows(CompletionException.class, actual::join);
-        assertInstanceOf(IllegalArgumentException.class, exception.getCause());
-        verifyNoInteractions(mockedService);
-    }
-
-    @Test
-    public void commandWithoutValidatorShouldBeRejected() {
-        Object givenCommand = new Object();
-
-        CompletableFuture<Void> actual = consumer.consume(new GenericMessage<>(givenCommand), 1L);
-
-        CompletionException exception = assertThrows(CompletionException.class, actual::join);
-        assertInstanceOf(IllegalArgumentException.class, exception.getCause());
-        verifyNoInteractions(mockedService);
     }
 
     @Test

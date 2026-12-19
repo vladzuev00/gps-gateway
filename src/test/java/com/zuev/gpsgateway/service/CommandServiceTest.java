@@ -2,8 +2,12 @@ package com.zuev.gpsgateway.service;
 
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;
 import com.zuev.gpsgateway.encoder.lime.pkg.LimeSetDataIntervalCommandEncoder;
+import com.zuev.gpsgateway.exception.NoSuitableCommandValidatorException;
+import com.zuev.gpsgateway.exception.lime.LimeInvalidCommandException;
 import com.zuev.gpsgateway.model.lime.LimeSetDataIntervalCommand;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
+import com.zuev.gpsgateway.validator.command.base.CommandValidator;
+import com.zuev.gpsgateway.validator.command.lime.LimeSetDataIntervalCommandValidator;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.DefaultChannelPromise;
@@ -37,7 +41,7 @@ public final class CommandServiceTest {
 
     @BeforeEach
     public void initializeService() {
-        service = new CommandService(mockedRegistry);
+        service = new CommandService(mockedRegistry, List.of(new LimeSetDataIntervalCommandValidator()));
     }
 
     @Test
@@ -50,6 +54,7 @@ public final class CommandServiceTest {
         assertFalse(actual.isDone());
         givenWriteFuture.setSuccess();
         assertNull(actual.join());
+        verify(mockedChannel).isActive();
         verify(mockedChannel).writeAndFlush(same(givenCommand));
         verifyNoMoreInteractions(mockedChannel);
     }
@@ -58,11 +63,62 @@ public final class CommandServiceTest {
     public void commandShouldBeIgnoredWhenTrackerChannelIsMissing() {
         when(mockedRegistry.findChannel(1L)).thenReturn(Optional.empty());
 
-        CompletableFuture<Void> actual = service.sendAsync(1L, new LimeSetDataIntervalCommand(60));
+        CompletableFuture<Void> actual = service.sendAsync(1L, new LimeSetDataIntervalCommand(0));
 
         assertTrue(actual.isDone());
         assertNull(actual.join());
         verifyNoInteractions(mockedChannel);
+    }
+
+    @Test
+    public void commandShouldBeIgnoredWhenTrackerChannelIsInactive() {
+        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
+
+        assertNull(service.sendAsync(1L, new LimeSetDataIntervalCommand(0)).join());
+        verify(mockedChannel).isActive();
+        verifyNoMoreInteractions(mockedChannel);
+    }
+
+    @Test
+    public void invalidIntervalShouldFailBeforeWritingToChannel() {
+        stubActiveChannel();
+
+        CompletableFuture<Void> actual = service.sendAsync(1L, new LimeSetDataIntervalCommand(0));
+
+        CompletionException failure = assertThrows(CompletionException.class, actual::join);
+        assertInstanceOf(LimeInvalidCommandException.class, failure.getCause());
+        verify(mockedChannel, never()).writeAndFlush(any());
+    }
+
+    @Test
+    public void commandWithoutValidatorShouldFailBeforeWritingToChannel() {
+        stubActiveChannel();
+
+        CompletableFuture<Void> actual = service.sendAsync(1L, new Object());
+
+        CompletionException failure = assertThrows(CompletionException.class, actual::join);
+        assertInstanceOf(NoSuitableCommandValidatorException.class, failure.getCause());
+        verify(mockedChannel, never()).writeAndFlush(any());
+    }
+
+    @Test
+    public void firstSuitableValidatorShouldValidateCommandBeforeWriting() {
+        CommandValidator<?> unsuitableValidator = mock(CommandValidator.class);
+        CommandValidator<?> suitableValidator = mock(CommandValidator.class);
+        CommandValidator<?> anotherValidator = mock(CommandValidator.class);
+        CommandService service = new CommandService(mockedRegistry, List.of(unsuitableValidator, suitableValidator, anotherValidator));
+        LimeSetDataIntervalCommand givenCommand = new LimeSetDataIntervalCommand(60);
+        DefaultChannelPromise writeFuture = stubWrite(givenCommand);
+        when(suitableValidator.isAbleValidate(givenCommand)).thenReturn(true);
+
+        service.sendAsync(1L, givenCommand);
+        writeFuture.setSuccess();
+
+        var callOrder = inOrder(suitableValidator, mockedChannel);
+        callOrder.verify(suitableValidator).validate(same(givenCommand));
+        callOrder.verify(mockedChannel).writeAndFlush(same(givenCommand));
+        verify(unsuitableValidator, never()).validate(any());
+        verifyNoInteractions(anotherValidator);
     }
 
     @Test
@@ -82,7 +138,7 @@ public final class CommandServiceTest {
     public void commandShouldFailWhenWriteThrowsException() {
         LimeSetDataIntervalCommand givenCommand = new LimeSetDataIntervalCommand(60);
         RuntimeException givenException = new RuntimeException("Write rejected");
-        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
+        stubActiveChannel();
         when(mockedChannel.writeAndFlush(givenCommand)).thenThrow(givenException);
 
         CompletableFuture<Void> actual = service.sendAsync(1L, givenCommand);
@@ -106,8 +162,9 @@ public final class CommandServiceTest {
     public void commandShouldBeSentOnlyByGatewayWithTrackerChannel() {
         TrackerChannelRegistry firstRegistry = new TrackerChannelRegistry();
         TrackerChannelRegistry secondRegistry = new TrackerChannelRegistry();
-        CommandService firstGateway = new CommandService(firstRegistry);
-        CommandService secondGateway = new CommandService(secondRegistry);
+        List<CommandValidator<?>> validators = List.of(new LimeSetDataIntervalCommandValidator());
+        CommandService firstGateway = new CommandService(firstRegistry, validators);
+        CommandService secondGateway = new CommandService(secondRegistry, validators);
         EmbeddedChannel givenChannel = new EmbeddedChannel(
                 new ProtocolEncoder(List.of(new LimeSetDataIntervalCommandEncoder()))
         );
@@ -137,8 +194,13 @@ public final class CommandServiceTest {
 
     private DefaultChannelPromise stubWrite(LimeSetDataIntervalCommand command) {
         DefaultChannelPromise writeFuture = new DefaultChannelPromise(mockedChannel, ImmediateEventExecutor.INSTANCE);
-        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
+        stubActiveChannel();
         when(mockedChannel.writeAndFlush(command)).thenReturn(writeFuture);
         return writeFuture;
+    }
+
+    private void stubActiveChannel() {
+        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
+        when(mockedChannel.isActive()).thenReturn(true);
     }
 }

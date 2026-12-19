@@ -1,7 +1,6 @@
 package com.zuev.gpsgateway.consumer;
 
 import com.zuev.gpsgateway.service.CommandService;
-import com.zuev.gpsgateway.service.CommandValidationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.KafkaHeaders;
@@ -18,7 +17,6 @@ import static java.util.concurrent.CompletableFuture.failedFuture;
 @RequiredArgsConstructor
 public final class CommandConsumer {
     private final CommandService commandService;
-    private final CommandValidationService commandValidationService;
 
     @KafkaListener(
             id = "commandConsumer",
@@ -29,9 +27,7 @@ public final class CommandConsumer {
     public CompletableFuture<Void> consume(Message<Object> message,
                                           @Header(KafkaHeaders.RECEIVED_KEY) long trackerId) {
         try {
-            Object command = message.getPayload();
-            commandValidationService.validate(command);
-            return commandService.sendAsync(trackerId, command);
+            return commandService.sendAsync(trackerId, message.getPayload());
         } catch (RuntimeException exception) {
             return failedFuture(exception);
         }
