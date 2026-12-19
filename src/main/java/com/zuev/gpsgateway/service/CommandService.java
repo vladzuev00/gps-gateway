@@ -19,13 +19,12 @@ public final class CommandService {
     private final TrackerChannelRegistry trackerChannelRegistry;
     private final List<CommandValidator<?>> validators;
 
-    public CompletableFuture<Void> sendAsync(long trackerId, Object command) {
+    public CompletableFuture<Void> sendAsync(long trackerId, Object pkg) {
         try {
             return trackerChannelRegistry.findChannel(trackerId)
-                    .filter(Channel::isActive)
                     .map(channel -> {
-                        validate(command);
-                        return writeAsync(channel, command);
+                        validate(pkg);
+                        return writeAsync(channel, pkg);
                     })
                     .orElseGet(() -> completedFuture(null));
         } catch (RuntimeException exception) {

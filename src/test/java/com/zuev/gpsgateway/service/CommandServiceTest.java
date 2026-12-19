@@ -54,7 +54,6 @@ public final class CommandServiceTest {
         assertFalse(actual.isDone());
         givenWriteFuture.setSuccess();
         assertNull(actual.join());
-        verify(mockedChannel).isActive();
         verify(mockedChannel).writeAndFlush(same(givenCommand));
         verifyNoMoreInteractions(mockedChannel);
     }
@@ -71,17 +70,8 @@ public final class CommandServiceTest {
     }
 
     @Test
-    public void commandShouldBeIgnoredWhenTrackerChannelIsInactive() {
-        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
-
-        assertNull(service.sendAsync(1L, new LimeSetDataIntervalCommand(0)).join());
-        verify(mockedChannel).isActive();
-        verifyNoMoreInteractions(mockedChannel);
-    }
-
-    @Test
     public void invalidIntervalShouldFailBeforeWritingToChannel() {
-        stubActiveChannel();
+        stubRegisteredChannel();
 
         CompletableFuture<Void> actual = service.sendAsync(1L, new LimeSetDataIntervalCommand(0));
 
@@ -92,7 +82,7 @@ public final class CommandServiceTest {
 
     @Test
     public void commandWithoutValidatorShouldFailBeforeWritingToChannel() {
-        stubActiveChannel();
+        stubRegisteredChannel();
 
         CompletableFuture<Void> actual = service.sendAsync(1L, new Object());
 
@@ -138,7 +128,7 @@ public final class CommandServiceTest {
     public void commandShouldFailWhenWriteThrowsException() {
         LimeSetDataIntervalCommand givenCommand = new LimeSetDataIntervalCommand(60);
         RuntimeException givenException = new RuntimeException("Write rejected");
-        stubActiveChannel();
+        stubRegisteredChannel();
         when(mockedChannel.writeAndFlush(givenCommand)).thenThrow(givenException);
 
         CompletableFuture<Void> actual = service.sendAsync(1L, givenCommand);
@@ -194,13 +184,12 @@ public final class CommandServiceTest {
 
     private DefaultChannelPromise stubWrite(LimeSetDataIntervalCommand command) {
         DefaultChannelPromise writeFuture = new DefaultChannelPromise(mockedChannel, ImmediateEventExecutor.INSTANCE);
-        stubActiveChannel();
+        stubRegisteredChannel();
         when(mockedChannel.writeAndFlush(command)).thenReturn(writeFuture);
         return writeFuture;
     }
 
-    private void stubActiveChannel() {
+    private void stubRegisteredChannel() {
         when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
-        when(mockedChannel.isActive()).thenReturn(true);
     }
 }
