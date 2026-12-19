@@ -1,6 +1,5 @@
-package com.zuev.gpsgateway.validator.base;
+package com.zuev.gpsgateway.validator.command.base;
 
-import com.zuev.gpsgateway.validator.command.base.CommandValidator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
