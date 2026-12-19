@@ -27,7 +27,7 @@ public final class CommandValidatorTest {
         Object givenPackage = new TestPackage();
 
         validator.validate(givenPackage);
-        assertSame(validator.validatedPackage, givenPackage);
+        assertSame(givenPackage, validator.validatedPackage);
     }
 
     private record TestPackage() {
