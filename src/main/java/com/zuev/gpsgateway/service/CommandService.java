@@ -22,10 +22,12 @@ public final class CommandService {
     public CompletableFuture<Void> sendAsync(long trackerId, Object pkg) {
         try {
             return trackerChannelRegistry.findChannel(trackerId)
-                    .map(channel -> {
-                        validate(pkg);
-                        return writeAsync(channel, pkg);
-                    })
+                    .map(
+                            channel -> {
+                                validate(pkg);
+                                return writeAsync(channel, pkg);
+                            }
+                    )
                     .orElseGet(() -> completedFuture(null));
         } catch (RuntimeException exception) {
             return failedFuture(exception);
