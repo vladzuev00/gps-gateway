@@ -2,7 +2,6 @@ package com.zuev.gpsgateway.service;
 
 import com.zuev.gpsgateway.encoder.base.ProtocolEncoder;
 import com.zuev.gpsgateway.encoder.lime.pkg.LimeSetDataIntervalCommandEncoder;
-import com.zuev.gpsgateway.exception.NoSuitableCommandValidatorException;
 import com.zuev.gpsgateway.exception.lime.LimeInvalidCommandException;
 import com.zuev.gpsgateway.model.lime.LimeSetDataIntervalCommand;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;

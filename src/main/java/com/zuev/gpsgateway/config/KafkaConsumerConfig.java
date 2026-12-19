@@ -1,7 +1,6 @@
 package com.zuev.gpsgateway.config;
 
 import com.zuev.gpsgateway.converter.CommandMessageConverter;
-import com.zuev.gpsgateway.exception.NoSuitableCommandValidatorException;
 import com.zuev.gpsgateway.exception.lime.LimeInvalidCommandException;
 import com.zuev.gpsgateway.properties.KafkaProperties;
 import io.confluent.kafka.serializers.KafkaAvroDeserializer;
@@ -51,7 +50,6 @@ public class KafkaConsumerConfig {
         factory.getContainerProperties().setAckMode(MANUAL);
         factory.getContainerProperties().setAsyncAcks(true);
         DefaultErrorHandler errorHandler = new DefaultErrorHandler();
-        errorHandler.addNotRetryableExceptions(NoSuitableCommandValidatorException.class, LimeInvalidCommandException.class);
         factory.setCommonErrorHandler(errorHandler);
         return factory;
     }
