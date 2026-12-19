@@ -35,9 +35,9 @@ public final class CommandService {
                 .ifPresent(validator -> validator.validate(pkg));
     }
 
-    private CompletableFuture<Void> writeAsync(Channel channel, Object pkg) {
+    private CompletableFuture<Void> writeAsync(Channel channel, Object command) {
         CompletableFuture<Void> result = new CompletableFuture<>();
-        channel.writeAndFlush(pkg)
+        channel.writeAndFlush(command)
                 .addListener(
                         future -> {
                             if (future.isSuccess()) {
