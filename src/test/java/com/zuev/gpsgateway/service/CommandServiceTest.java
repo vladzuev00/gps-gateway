@@ -31,16 +31,25 @@ import static org.mockito.Mockito.*;
 public final class CommandServiceTest {
 
     @Mock
-    private TrackerChannelRegistry mockedRegistry;
+    private TrackerChannelRegistry mockedTrackerChannelRegistry;
 
     @Mock
-    private Channel mockedChannel;
+    private CommandValidator<?> mockedFirstValidator;
+
+    @Mock
+    private CommandValidator<?> mockedSecondValidator;
+
+    @Mock
+    private CommandValidator<?> mockedThirdValidator;
 
     private CommandService service;
 
     @BeforeEach
     public void initializeService() {
-        service = new CommandService(mockedRegistry, List.of(new LimeSetDataIntervalCommandValidator()));
+        service = new CommandService(
+                mockedTrackerChannelRegistry,
+                List.of(mockedFirstValidator, mockedSecondValidator, mockedThirdValidator)
+        );
     }
 
     @Test
@@ -59,7 +68,7 @@ public final class CommandServiceTest {
 
     @Test
     public void commandShouldBeIgnoredWhenTrackerChannelIsMissing() {
-        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.empty());
+        when(mockedTrackerChannelRegistry.findChannel(1L)).thenReturn(Optional.empty());
 
         CompletableFuture<Void> actual = service.sendAsync(1L, new LimeSetDataIntervalCommand(0));
 
@@ -89,7 +98,7 @@ public final class CommandServiceTest {
         CommandValidator<?> unsuitableValidator = mock(CommandValidator.class);
         CommandValidator<?> suitableValidator = mock(CommandValidator.class);
         CommandValidator<?> anotherValidator = mock(CommandValidator.class);
-        CommandService service = new CommandService(mockedRegistry, List.of(unsuitableValidator, suitableValidator, anotherValidator));
+        CommandService service = new CommandService(mockedTrackerChannelRegistry, List.of(unsuitableValidator, suitableValidator, anotherValidator));
         LimeSetDataIntervalCommand givenCommand = new LimeSetDataIntervalCommand(60);
         DefaultChannelPromise writeFuture = stubWrite(givenCommand);
         when(suitableValidator.isAbleValidate(givenCommand)).thenReturn(true);
@@ -181,6 +190,6 @@ public final class CommandServiceTest {
     }
 
     private void stubRegisteredChannel() {
-        when(mockedRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
+        when(mockedTrackerChannelRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
     }
 }
