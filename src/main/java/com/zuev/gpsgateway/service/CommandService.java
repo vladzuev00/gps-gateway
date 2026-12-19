@@ -1,6 +1,5 @@
 package com.zuev.gpsgateway.service;
 
-import com.zuev.gpsgateway.exception.NoSuitableCommandValidatorException;
 import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
 import com.zuev.gpsgateway.validator.command.base.CommandValidator;
 import io.netty.channel.Channel;
@@ -29,14 +28,11 @@ public final class CommandService {
                 .orElseGet(() -> completedFuture(null));
     }
 
-    private void validate(Object command) {
-        CommandValidator<?> validator = validators.stream()
-                .filter(candidate -> candidate.isAbleValidate(command))
+    private void validate(Object pkg) {
+        validators.stream()
+                .filter(validator -> validator.isAbleValidate(pkg))
                 .findFirst()
-                .orElseThrow(() -> new NoSuitableCommandValidatorException(
-                        "No validator found for command: " + command.getClass().getName()
-                ));
-        validator.validate(command);
+                .ifPresent(validator -> validator.validate(pkg));
     }
 
     private CompletableFuture<Void> writeAsync(Channel channel, Object command) {
