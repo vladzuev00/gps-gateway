@@ -8,7 +8,6 @@ import com.zuev.gpsgateway.registry.TrackerChannelRegistry;
 import com.zuev.gpsgateway.validator.command.base.CommandValidator;
 import com.zuev.gpsgateway.validator.command.lime.LimeSetDataIntervalCommandValidator;
 import io.netty.buffer.ByteBuf;
-import io.netty.channel.Channel;
 import io.netty.channel.DefaultChannelPromise;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.concurrent.ImmediateEventExecutor;
@@ -191,5 +190,8 @@ public final class CommandServiceTest {
 
     private void stubRegisteredChannel() {
         when(mockedTrackerChannelRegistry.findChannel(1L)).thenReturn(Optional.of(mockedChannel));
+    }
+
+    private record TestCommand() {
     }
 }
