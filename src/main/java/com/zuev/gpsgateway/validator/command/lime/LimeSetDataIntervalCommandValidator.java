@@ -1,6 +1,6 @@
 package com.zuev.gpsgateway.validator.command.lime;
 
-import com.zuev.gpsgateway.exception.InvalidCommandException;
+import com.zuev.gpsgateway.exception.lime.LimeInvalidCommandException;
 import com.zuev.gpsgateway.model.lime.LimeSetDataIntervalCommand;
 import com.zuev.gpsgateway.validator.command.base.CommandValidator;
 import org.springframework.stereotype.Component;
@@ -17,7 +17,7 @@ public final class LimeSetDataIntervalCommandValidator extends CommandValidator<
     @Override
     protected void validateInternal(LimeSetDataIntervalCommand pkg) {
         if (pkg.seconds() < MIN_SECONDS || pkg.seconds() > MAX_SECONDS) {
-            throw new InvalidCommandException(
+            throw new LimeInvalidCommandException(
                     "Lime data interval must be from %d to %d seconds inclusive".formatted(MIN_SECONDS, MAX_SECONDS)
             );
         }

@@ -1,6 +1,6 @@
 package com.zuev.gpsgateway.validator.command.lime;
 
-import com.zuev.gpsgateway.exception.InvalidCommandException;
+import com.zuev.gpsgateway.exception.lime.LimeInvalidCommandException;
 import com.zuev.gpsgateway.model.lime.LimeSetDataIntervalCommand;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -23,6 +23,6 @@ public final class LimeSetDataIntervalCommandValidatorTest {
     public void packageShouldNotBeValidatedInternally(int givenSeconds) {
         LimeSetDataIntervalCommand givenPackage = new LimeSetDataIntervalCommand(givenSeconds);
 
-        assertThrows(InvalidCommandException.class, () -> validator.validateInternal(givenPackage));
+        assertThrows(LimeInvalidCommandException.class, () -> validator.validateInternal(givenPackage));
     }
 }
