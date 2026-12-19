@@ -73,10 +73,7 @@ public final class CommandServiceTest {
     public void invalidIntervalShouldFailBeforeWritingToChannel() {
         stubRegisteredChannel();
 
-        CompletableFuture<Void> actual = service.sendAsync(1L, new LimeSetDataIntervalCommand(0));
-
-        CompletionException failure = assertThrows(CompletionException.class, actual::join);
-        assertInstanceOf(LimeInvalidCommandException.class, failure.getCause());
+        assertThrows(LimeInvalidCommandException.class, () -> service.sendAsync(1L, new LimeSetDataIntervalCommand(0)));
         verify(mockedChannel, never()).writeAndFlush(any());
     }
 
@@ -84,10 +81,7 @@ public final class CommandServiceTest {
     public void commandWithoutValidatorShouldFailBeforeWritingToChannel() {
         stubRegisteredChannel();
 
-        CompletableFuture<Void> actual = service.sendAsync(1L, new Object());
-
-        CompletionException failure = assertThrows(CompletionException.class, actual::join);
-        assertInstanceOf(NoSuitableCommandValidatorException.class, failure.getCause());
+        assertThrows(NoSuitableCommandValidatorException.class, () -> service.sendAsync(1L, new Object()));
         verify(mockedChannel, never()).writeAndFlush(any());
     }
 
@@ -131,10 +125,8 @@ public final class CommandServiceTest {
         stubRegisteredChannel();
         when(mockedChannel.writeAndFlush(givenCommand)).thenThrow(givenException);
 
-        CompletableFuture<Void> actual = service.sendAsync(1L, givenCommand);
-
-        CompletionException actualException = assertThrows(CompletionException.class, actual::join);
-        assertSame(givenException, actualException.getCause());
+        RuntimeException actualException = assertThrows(RuntimeException.class, () -> service.sendAsync(1L, givenCommand));
+        assertSame(givenException, actualException);
     }
 
     @Test

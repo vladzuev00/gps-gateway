@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static java.util.concurrent.CompletableFuture.completedFuture;
-import static java.util.concurrent.CompletableFuture.failedFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -20,18 +19,14 @@ public final class CommandService {
     private final List<CommandValidator<?>> validators;
 
     public CompletableFuture<Void> sendAsync(long trackerId, Object pkg) {
-        try {
-            return trackerChannelRegistry.findChannel(trackerId)
-                    .map(
-                            channel -> {
-                                validate(pkg);
-                                return writeAsync(channel, pkg);
-                            }
-                    )
-                    .orElseGet(() -> completedFuture(null));
-        } catch (RuntimeException exception) {
-            return failedFuture(exception);
-        }
+        return trackerChannelRegistry.findChannel(trackerId)
+                .map(
+                        channel -> {
+                            validate(pkg);
+                            return writeAsync(channel, pkg);
+                        }
+                )
+                .orElseGet(() -> completedFuture(null));
     }
 
     private void validate(Object command) {
